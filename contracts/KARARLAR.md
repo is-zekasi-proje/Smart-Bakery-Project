@@ -22,6 +22,7 @@ Rastgele ayrÄ±m yapÄ±lmaz. Tabloda `donem` sÃ¼tunu bu etiketi taÅŸÄ±r.
 | DÃ¶nem | `donem` | Model Ã¶zelliÄŸi DEÄÄ°L (sadece bÃ¶lmek iÃ§in) |
 | Hedef ham deÄŸer | `hedef_ham_fire_orani` | Sadece B hedefi Ã¼retmek iÃ§in okur; Ã¶zellik DEÄÄ°L |
 | DeÄŸerlendirme referansÄ± | `ref_fire_maliyeti`, `ref_potansiyel_ciro_kaybi` | Sadece FP/FN maliyet yorumu iÃ§in; Ã¶zellik ASLA |
+| Servis referansı | `ref_satilan_adet` | Yalnızca canlı serviste `gecmis_satis_ort_k5` yeniden hesabı için; özellik ASLA | Hesap için hedef_ham_fire_orani ve ref_satilan_adet kullanılır.
 | Ã–zellik (beyaz liste) | aÅŸaÄŸÄ±da | Karar anÄ±nda bilinenler |
 
 ### Ã–zellik beyaz listesi
@@ -39,7 +40,7 @@ Rastgele ayrÄ±m yapÄ±lmaz. Tabloda `donem` sÃ¼tunu bu etiketi taÅŸÄ±r.
 (Not: yasaklÄ±lar, ham adlarÄ±yla eÄŸitim tablosuna Ã¶zellik olarak girmez; hedef/referans sÃ¼tunlarÄ± yukarÄ±daki yeniden adlandÄ±rÄ±lmÄ±ÅŸ biÃ§imde ayrÄ± tutulur.)
 ## 4. Canlı Kullanım (Inference), Kısmi Pencere ve Soğuk Başlangıç
 
-- **Kısmi pencere (1–4 gözlem):** `gecmis_fire_ort_k5` ve `gecmis_satis_ort_k5` sütunları `ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING` penceresiyle hesaplanır. 1–4 arası geçmiş gözlem varsa ortalama **eldeki gözlemlerle** alınır. Yalnızca geçmişi olmayan (`gecmis_gozlem_sayisi = 0`) satırlarda ortalama sütunlar `NULL` bırakılır.
+- **Kısmi pencere (1–4 gözlem):** `gecmis_fire_ort_k5` ve `gecmis_satis_ort_k5` sütunları `ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING` penceresiyle hesaplanır. 1–4 arası geçmiş gözlem varsa ortalama **eldeki gözlemlerle** alınır. Yalnızca geçmişi olmayan (`gecmis_gozlem_sayisi = 0`) satırlarda ortalama sütunlar `NULL` bırakılır. Hesap için hedef_ham_fire_orani ve ref_satilan_adet kullanılır.
 - **Canlıda geçmiş-pencere değerleri:** Tahmin anında `(magaza_id, urun_adi)` bazında son 5 gözlemin özeti `data/marts/fct_israf_risk_egitim.parquet` (veya aynı şemadaki güncel özet tablosu) üzerinden lookup ile alınır.
-- **Soğuk başlangıç (yeni mağaza veya ürün):** Lookup'ta geçmiş kaydı bulunmayan yeni `(magaza_id, urun_adi)` çiftleri için `gecmis_gozlem_sayisi = 0`, `gecmis_fire_ort_k5 = NULL` ve `gecmis_satis_ort_k5 = NULL` verilir. Bu `NULL` değerler B'nin Pipeline'ında yalnızca eğitim kümesinden öğrenilen değerlerle doldurulur.
+- **Soğuk başlangıç (yeni mağaza veya ürün):** Lookup'ta geçmiş kaydı bulunmayan yeni `(magaza_id, urun_adi)` çiftleri için `gecmis_gozlem_sayisi = 0`, `gecmis_fire_ort_k5 = NULL` ve `gecmis_satis_ort_k5 = NULL` verilir. Bu `NULL` değerler B'nin Pipeline'ında yalnızca eğitim kümesinden öğrenilen değerlerle doldurulur. Hesap için hedef_ham_fire_orani ve ref_satilan_adet kullanılır.
 - **Özellik listesi ve sızıntı önleme:** `hedef_ham_*`, `ref_*`, `israf_kayit_id`, `siparis_tarihi` ve `donem` sütunları özellik değildir. Model tarafı özellik listesini beyaz listeden kurar ve `meta.json` ile eşleştirir.
