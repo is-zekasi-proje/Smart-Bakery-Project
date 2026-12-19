@@ -37,7 +37,7 @@ Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 8 mart) oluşur:
      - **Beslediği Superset/BI Grafikleri:** RFM Müşteri Segmentleri Dağılımı (Treemap / Sunburst), Sadakat Üyeliği vs. RFM Skoru Dağılımı (Boxplot), Segment Başına Ortalama Ciro ve Kârlılık (Bar Chart).
    - `dim_urunler`: Ürün boyutu (35 ürün). Kategori, raf ömrü, saklama tipi, ortalama fiyat/maliyet, toplam satış, ciro ve fire özeti.
    - `dim_tarih`: Takvim boyutu (731 gün, 2023-2024). Mevsim, festival, tatil ve hava durumu bilgileri.
-4. Mart tabloları `data/marts/` klasörüne Parquet dosyası olarak yazılır (`dim_musteriler.parquet`, `dim_musteri_rfm.parquet`, `dim_urunler.parquet`, `dim_tarih.parquet`, `fct_satislar.parquet`, `fct_israf_ve_fire_analizi.parquet`, `fct_ideal_uretim_tavsiyesi.parquet`).
+4. Mart tabloları `data/marts/` klasörüne Parquet dosyası olarak yazılır (`dim_musteriler.parquet`, `dim_musteri_rfm.parquet`, `dim_urunler.parquet`, `dim_tarih.parquet`, `fct_satislar.parquet`, `fct_israf_ve_fire_analizi.parquet`, `fct_ideal_uretim_tavsiyesi.parquet`, `fct_israf_risk_egitim.parquet`).
 5. `import_data.py` (veya `scripts/import_data.py`) betiği ile Parquet mart verileri Docker üzerinde koşan PostgreSQL (`smartbakery_db`) veritabanına aktarılır.
 6. DBeaver ile SQL analizleri yapılır ve Apache Superset üzerinde interaktif iş zekası dashboard'ları oluşturulur.
 
@@ -183,7 +183,7 @@ Konteyner otomatik olarak başlatma adımlarını çalıştırsa da, manuel olar
 
 ## Testler
 
-`dbt build` sırasında toplam **89 veri kalitesi testi** (tekillik `unique`, boş değer `not_null`, kabul edilen değerler `accepted_values`, referans bütünlüğü `relationships` ve değer aralığı `deger_araliginda`) ve 8 model olmak üzere **97 doğrulama adımı** çalışır:
+`dbt build` sırasında toplam **103 veri kalitesi testi** (tekillik `unique`, boş değer `not_null`, kabul edilen değerler `accepted_values`, referans bütünlüğü `relationships` ve değer aralığı `deger_araliginda`) ve 9 model olmak üzere **112 doğrulama adımı** çalışır:
 - Birincil anahtar tekillik ve boş olmama kontrolleri (`unique`, `not_null`)
 - Boyut ve olgu tabloları arası referans bütünlüğü (`relationships`)
 - Şube kodları, haftanın günleri, ödeme ve saklama tipleri için kabul edilen değer testleri (`accepted_values`)
@@ -194,4 +194,5 @@ Konteyner otomatik olarak başlatma adımlarını çalıştırsa da, manuel olar
 
 - `docs/dbt_docs.html`: dbt docs sayfası (indirilip tarayıcıda açılabilir)
 - `docs/veri_sozlugu.md`: veri sözlüğü
+
 
