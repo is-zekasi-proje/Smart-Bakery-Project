@@ -1,4 +1,4 @@
-# Smart Bakery
+﻿# Smart Bakery
 
 Üç mağazalı bir fırının 2023-2024 satış verisi üzerinde kurulan uçtan uca veri projesi. Veri DuckDB'ye
 yüklenir, dbt ile temizlenip analize hazır tablolara dönüştürülür; bu tablolar PostgreSQL'e aktarılarak
@@ -13,7 +13,7 @@ Eğitmen onaylı fırın satış veri seti: `data/raw/bakery_sales_dataset.csv`
 
 ## Veri akışı ve dbt Veri Ambarı Mimarisi
 
-Proje, dbt ile modellenen **toplam 8 modelden** (1 staging, 7 mart) oluşur:
+Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 8 mart) oluşur:
 
 1. `scripts/load_raw_data.py`, CSV dosyasını DuckDB'deki `raw.bakery_sales` tablosuna yükler.
 2. **dbt Staging Katmanı (`staging`)**:
@@ -194,3 +194,4 @@ Konteyner otomatik olarak başlatma adımlarını çalıştırsa da, manuel olar
 
 - `docs/dbt_docs.html`: dbt docs sayfası (indirilip tarayıcıda açılabilir)
 - `docs/veri_sozlugu.md`: veri sözlüğü
+
