@@ -114,7 +114,7 @@ SmartBakery 360 karar destek sistemi ideal günlük üretim tavsiyesi tablosu. M
 | `min_gunluk_satis` | INTEGER | Geçmişte bu günde görülen en düşük satış adedi. |  |
 | `max_gunluk_satis` | INTEGER | Geçmişte bu günde görülen en yüksek satış adedi. |  |
 | `ortalama_gecmis_fire_orani` | DECIMAL(5,1) | Geçmiş ortalama fire yüzdesi. |  |
-| `guvenlik_stogu_orani` | DECIMAL(3,2) | Dengeli başlangıç tamponu (Very High=%5, High=%7, Medium=%10, Low=%12). Fire/raf ömrü verisiyle ayarlanmıştır; stock-out gözlemi bulunmadığından saha verisiyle doğrulanmalıdır. |  |
+| `guvenlik_stogu_orani` | DECIMAL(3,2) | Dengeli başlangıç tamponu (Very High=%5, High=%7, Medium=%10, Low=%12). Fire/raf ömrü verisiyle ayarlanmıştır; stock-out gözlemi olmadığından saha verisiyle doğrulanmalıdır. |  |
 | `tavsiye_edilen_uretim_adedi` | INTEGER | Fırın ustasına tavsiye edilen ideal günlük üretim adedi. | >= 1, not_null |
 | `ortalama_birim_maliyet` | DECIMAL(10,2) | Ortalama birim maliyet. |  |
 | `ortalama_birim_fiyat` | DECIMAL(10,2) | Ortalama liste satış fiyatı. |  |
@@ -151,7 +151,7 @@ Müşteri boyutu. Her satır bir müşteridir; demografik bilgiler ve satın alm
 
 **Şema:** `marts`, **Tip:** table, **Kaynak kod:** `firin_dbt/models\marts\dim_musteri_rfm.sql`
 
-Müşteri Recency (Yenilik), Frequency (Sıklık) ve Monetary (Parasal Değer) analiz tablosu. 500 müşterinin her birine 1-5 arası ntile puanları ve dokuz müşteri segmentinden birini atar. Eşit R/F/M değerleri `musteri_id` artan sırayla çözülür; en sık mağaza ve favori ödeme yöntemi eşitliğinde alfabetik ilk değer seçilir.
+Müşteri Recency (Yenilik), Frequency (Sıklık) ve Monetary (Parasal Değer) analiz tablosu. 500 müşterinin her birine 1-5 arası ntile puanları ve dokuz müşteri segmentinden birini atar. Eşit R/F/M değerleri musteri_id artan sırada; en sık mağaza ve favori ödeme yöntemi eşitlikleri alfabetik ilk değerle çözülür.
 
 **Birincil anahtar:** `musteri_id`
 
@@ -179,7 +179,7 @@ Müşteri Recency (Yenilik), Frequency (Sıklık) ve Monetary (Parasal Değer) a
 | `m_skoru` | BIGINT | Monetary skoru (1-5; 5 en çok harcayan). | aralık [1, 5], not_null |
 | `rfm_skoru` | VARCHAR | Üç haneli birleşik RFM skor metni (örn. '555', '321'). |  |
 | `rfm_ortalama_skor` | DECIMAL(3,2) | R, F ve M skorlarının aritmetik ortalaması. |  |
-| `rfm_segmenti` | VARCHAR | Müşteri RFM segmenti (Şampiyonlar, Sadık Müşteriler, Yeni Müşteriler, Potansiyel Sadıklar, Gelişime Açık, Kaybedilme Riski Yüksek, Dikkat Gerektirenler, Uykudaki Değerliler, Kayıp Müşteriler). | accepted_values, not_null |
+| `rfm_segmenti` | VARCHAR | RFM segmenti: Şampiyonlar, Sadık Müşteriler, Yeni Müşteriler, Potansiyel Sadıklar, Gelişime Açık, Kaybedilme Riski Yüksek, Dikkat Gerektirenler, Uykudaki Değerliler, Kayıp Müşteriler. | accepted_values, not_null |
 
 ## dim_urunler
 
@@ -255,7 +255,7 @@ Temizlenmiş fırın satış verisi. Her satır bir siparişteki bir ürün kale
 | `gun` | INTEGER | Ayın günü (1-31). |  |
 | `haftanin_gunu` | VARCHAR | Haftanın günü (Monday-Sunday). |  |
 | `hafta_sonu_mu` | BOOLEAN | Sipariş hafta sonu mu verildi (Cumartesi/Pazar). |  |
-| `saat` | INTEGER | Siparişin verildiği günün saati (7-21). |  |
+| `saat` | INTEGER | Siparişin saat dilimi (7-21). |  |
 | `mevsim` | VARCHAR | Mevsim (Winter, Summer, Monsoon, Autumn). |  |
 | `festival` | VARCHAR | O günkü festival; festival olmayan günlerde 'No Festival'. | not_null |
 | `hava_durumu` | VARCHAR | O günkü hava durumu. |  |
@@ -289,6 +289,7 @@ Sütun testlerine ek olarak `firin_dbt/tests/` klasöründeki testler:
 
 | Test | Açıklama |
 |---|---|
+| `assert_fct_israf_risk_egitim_sizinti_yok` |  |
 | `assert_fct_staging_mutabakati` | Mutabakat: fct_satislar ile staging aynı satır sayısına ve ciroya sahip olmalıdır (dönüşümde satır kaybı veya çoğalması yok). |
 | `assert_ideal_uretim_is_kurallari` | Güvenlik stoku oranı bozulabilirlik seviyesine ve önerilen üretim miktarı formüle uymalıdır. |
 | `assert_musteri_harcamasi_mutabakati` | Mutabakat: dim_musteriler'deki toplam harcama ve sipariş sayısı fct_satislar ile aynı olmalıdır (müşteri özetinde join kaynaklı çoğalma yok). |

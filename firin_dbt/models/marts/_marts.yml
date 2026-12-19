@@ -531,3 +531,39 @@ models:
                   - 'Dikkat Gerektirenler'
                   - 'Uykudaki Değerliler'
                   - 'Kayıp Müşteriler'
+  - name: fct_israf_risk_egitim
+    description: "SmartBakery 360 israf riski egitim ve degerlendirme tablosu (k=5 gecmis penceresi, sizintisiz)."
+    columns:
+      - name: israf_kayit_id
+        tests:
+          - not_null
+      - name: siparis_tarihi
+        tests:
+          - not_null
+      - name: donem
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['egitim', 'test']
+      - name: hedef_ham_fire_orani
+        tests:
+          - not_null
+      - name: magaza_id
+        tests:
+          - not_null
+      - name: urun_adi
+        tests:
+          - not_null
+      - name: gecmis_gozlem_sayisi
+        tests:
+          - not_null
+      - name: ref_satilan_adet
+        description: >
+          Aynı gün satılan adet. SADECE canlı serviste gecmis_satis_ort_k5'i
+          yeniden hesaplamak için. Model özelliği DEĞİLDİR (aynı gün sonucu = sızıntı).
+        data_tests:
+          - not_null
+          - deger_araliginda:
+              arguments:
+                min_deger: 0
