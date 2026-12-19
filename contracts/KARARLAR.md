@@ -1,51 +1,45 @@
-# Eğitim Tablosu Sözleşmesi: Karar Belgesi (v1 taslak)
+# EÄŸitim Tablosu SÃ¶zleÅŸmesi: Karar Belgesi (v1 taslak)
 
-Tablo: `fct_israf_risk_egitim` (dbt mart modeli, her satır = mağaza × ürün × gün)
-Kaynak: `fct_israf_ve_fire_analizi` (16.563 satır) + `dim_tarih`
+Tablo: `fct_israf_risk_egitim` (dbt mart modeli, her satÄ±r = maÄŸaza Ã— Ã¼rÃ¼n Ã— gÃ¼n)
+Kaynak: `fct_israf_ve_fire_analizi` (16.563 satÄ±r) + `dim_tarih`
 
 ## 1. Hedef
-- `yuksek_israf_riski = 1` ise günlük `fire_orani >= eşik`, değilse 0.
-- Eşik, **yalnızca eğitim kümesindeki 75. yüzdelikten** hesaplanır ve `meta.json`'a yazılır. [VARSAYIM]
-- Eşiği **B** hesaplar. dbt tablosu eşik içermez; ham fire oranını ve dönem etiketini verir.
+- `yuksek_israf_riski = 1` ise gÃ¼nlÃ¼k `fire_orani >= eÅŸik`, deÄŸilse 0.
+- EÅŸik, **yalnÄ±zca eÄŸitim kÃ¼mesindeki 75. yÃ¼zdelikten** hesaplanÄ±r ve `meta.json`'a yazÄ±lÄ±r. [VARSAYIM]
+- EÅŸiÄŸi **B** hesaplar. dbt tablosu eÅŸik iÃ§ermez; ham fire oranÄ±nÄ± ve dÃ¶nem etiketini verir.
 
-## 2. Zaman ayrımı [VARSAYIM]
-| Dönem | Aralık |
+## 2. Zaman ayrÄ±mÄ± [VARSAYIM]
+| DÃ¶nem | AralÄ±k |
 |---|---|
-| egitim | 2023-01-01 → 2024-09-30 |
-| test | 2024-10-01 → 2024-12-31 |
-Rastgele ayrım yapılmaz. Tabloda `donem` sütunu bu etiketi taşır.
+| egitim | 2023-01-01 â†’ 2024-09-30 |
+| test | 2024-10-01 â†’ 2024-12-31 |
+Rastgele ayrÄ±m yapÄ±lmaz. Tabloda `donem` sÃ¼tunu bu etiketi taÅŸÄ±r.
 
-## 3. Sütun grupları
-| Grup | Sütunlar | Kural |
+## 3. SÃ¼tun gruplarÄ±
+| Grup | SÃ¼tunlar | Kural |
 |---|---|---|
-| Anahtar | `israf_kayit_id`, `siparis_tarihi` | Model özelliği DEĞİL |
-| Dönem | `donem` | Model özelliği DEĞİL (sadece bölmek için) |
-| Hedef ham değer | `hedef_ham_fire_orani` | Sadece B hedefi üretmek için okur; özellik DEĞİL |
-| Değerlendirme referansı | `ref_fire_maliyeti`, `ref_potansiyel_ciro_kaybi` | Sadece FP/FN maliyet yorumu için; özellik ASLA |
-| Özellik (beyaz liste) | aşağıda | Karar anında bilinenler |
+| Anahtar | `israf_kayit_id`, `siparis_tarihi` | Model Ã¶zelliÄŸi DEÄÄ°L |
+| DÃ¶nem | `donem` | Model Ã¶zelliÄŸi DEÄÄ°L (sadece bÃ¶lmek iÃ§in) |
+| Hedef ham deÄŸer | `hedef_ham_fire_orani` | Sadece B hedefi Ã¼retmek iÃ§in okur; Ã¶zellik DEÄÄ°L |
+| DeÄŸerlendirme referansÄ± | `ref_fire_maliyeti`, `ref_potansiyel_ciro_kaybi` | Sadece FP/FN maliyet yorumu iÃ§in; Ã¶zellik ASLA |
+| Ã–zellik (beyaz liste) | aÅŸaÄŸÄ±da | Karar anÄ±nda bilinenler |
 
-### Özellik beyaz listesi
+### Ã–zellik beyaz listesi
 `magaza_id`, `urun_adi`, `kategori`, `saklama_tipi`, `bozulabilirlik`, `raf_omru_gun`,
 `haftanin_gunu`, `hafta_sonu_mu`, `mevsim`, `hava_durumu`, `sicaklik`, `festival_gunu_mu`
-+ geçmiş-pencere özellikleri (bölüm 4).
++ geÃ§miÅŸ-pencere Ã¶zellikleri (bÃ¶lÃ¼m 4).
 
-`hava_durumu` ve `sicaklik` için "tahmin olarak önceden bilinir" varsayımı yapılır. [VARSAYIM]
+`hava_durumu` ve `sicaklik` iÃ§in "tahmin olarak Ã¶nceden bilinir" varsayÄ±mÄ± yapÄ±lÄ±r. [VARSAYIM]
 
-### Yasaklı sütunlar
-`fire_orani`, `fire_maliyeti`, `potansiyel_ciro_kaybi` (hedef/türevi) ·
-`satilan_adet`, `satilmayan_adet`, `mevcut_stok` (aynı gün sonuçları) ·
-`uretilen_adet` (v1'de dışarıda) · `dim_urunler.ortalama_fire_orani`, `toplam_*` ·
-`fct_ideal_uretim_tavsiyesi.*` · `dim_musteri_rfm`, `dim_musteriler`.
-(Not: yasaklılar, ham adlarıyla eğitim tablosuna özellik olarak girmez; hedef/referans sütunları yukarıdaki yeniden adlandırılmış biçimde ayrı tutulur.)
+### YasaklÄ± sÃ¼tunlar
+`fire_orani`, `fire_maliyeti`, `potansiyel_ciro_kaybi` (hedef/tÃ¼revi) Â·
+`satilan_adet`, `satilmayan_adet`, `mevcut_stok` (aynÄ± gÃ¼n sonuÃ§larÄ±) Â·
+`uretilen_adet` (v1'de dÄ±ÅŸarÄ±da) Â· `dim_urunler.ortalama_fire_orani`, `toplam_*` Â·
+`fct_ideal_uretim_tavsiyesi.*` Â· `dim_musteri_rfm`, `dim_musteriler`.
+(Not: yasaklÄ±lar, ham adlarÄ±yla eÄŸitim tablosuna Ã¶zellik olarak girmez; hedef/referans sÃ¼tunlarÄ± yukarÄ±daki yeniden adlandÄ±rÄ±lmÄ±ÅŸ biÃ§imde ayrÄ± tutulur.)
+## 4. Canlı Kullanım (Inference), Kısmi Pencere ve Soğuk Başlangıç
 
-## 4. Geçmiş-pencere özellikleri
-Aynı mağaza × ürünün **bugünden önceki** son k gözlemi (bugün dahil DEĞİL).
-- [ÖNERİ] k = 5. Sütunlar: `gecmis_fire_ort_k5`, `gecmis_satis_ort_k5`, `gecmis_gozlem_sayisi`.
-- [ÖNERİ] Yeterli geçmişi olmayan satırlarda (ilk gözlemler) değerler **NULL** kalır; satır silinmez. B Pipeline içinde doldurur.
-- Pencere gün değil **gözlem sayısıyla** tanımlanır (tablo seyrek).
-
-## 5. Çıktı biçimi
-`data/marts/fct_israf_risk_egitim.parquet` (dbt post-hook ile otomatik yazılır).
-
-## 6. Değişiklik kuralı
-Bu belge ve `contracts/` altındaki her dosya yalnızca **iki onaylı PR** ile değişir.
+- **Kısmi pencere (1–4 gözlem):** `gecmis_fire_ort_k5` ve `gecmis_satis_ort_k5` sütunları `ROWS BETWEEN 5 PRECEDING AND 1 PRECEDING` penceresiyle hesaplanır. 1–4 arası geçmiş gözlem varsa ortalama **eldeki gözlemlerle** alınır. Yalnızca geçmişi olmayan (`gecmis_gozlem_sayisi = 0`) satırlarda ortalama sütunlar `NULL` bırakılır.
+- **Canlıda geçmiş-pencere değerleri:** Tahmin anında `(magaza_id, urun_adi)` bazında son 5 gözlemin özeti `data/marts/fct_israf_risk_egitim.parquet` (veya aynı şemadaki güncel özet tablosu) üzerinden lookup ile alınır.
+- **Soğuk başlangıç (yeni mağaza veya ürün):** Lookup'ta geçmiş kaydı bulunmayan yeni `(magaza_id, urun_adi)` çiftleri için `gecmis_gozlem_sayisi = 0`, `gecmis_fire_ort_k5 = NULL` ve `gecmis_satis_ort_k5 = NULL` verilir. Bu `NULL` değerler B'nin Pipeline'ında yalnızca eğitim kümesinden öğrenilen değerlerle doldurulur.
+- **Özellik listesi ve sızıntı önleme:** `hedef_ham_*`, `ref_*`, `israf_kayit_id`, `siparis_tarihi` ve `donem` sütunları özellik değildir. Model tarafı özellik listesini beyaz listeden kurar ve `meta.json` ile eşleştirir.
