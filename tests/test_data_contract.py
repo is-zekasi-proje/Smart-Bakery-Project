@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import math
 import unittest
 from pathlib import Path
@@ -26,7 +27,7 @@ class TestDataContract(unittest.TestCase):
                 ).fetchall()
             }
             if "ref_satilan_adet" not in cols:
-                self.skipTest("Parquet henuz ref_satilan_adet icermiyor (Adim 5 bekleniyor).")
+                self.skipTest("Parquet henuz ref_satilan_adet icermiyor.")
 
             rows = con.execute(
                 """
@@ -79,13 +80,7 @@ class TestDataContract(unittest.TestCase):
             fire_gecmis.append(float(fire_oran))
             satis_gecmis.append(float(ref_satis))
 
-
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
     def test_beyaz_liste_ve_meta_json_eslesmesi(self) -> None:
-        import json
-
         whitelist_path = Path("contracts/ozellik_beyaz_liste.json")
         self.assertTrue(whitelist_path.exists(), "contracts/ozellik_beyaz_liste.json bulunamadi.")
 
@@ -94,7 +89,6 @@ if __name__ == "__main__":
         forbidden_cols = set(spec["forbidden_columns"])
         forbidden_prefixes = tuple(spec["forbidden_prefixes"])
 
-        # Yasakli sutun ve oneklerin beyaz listede olmadigini dogrula
         self.assertFalse(allowed & forbidden_cols, "Yasakli sutun beyaz listede yer alamaz.")
         for col in allowed:
             self.assertFalse(
@@ -102,7 +96,6 @@ if __name__ == "__main__":
                 f"Yasakli onekli sutun beyaz listede yer alamaz: {col}",
             )
 
-        # Varsa meta.json icindeki ozellik listesini beyaz liste ile eslestir
         candidates = sorted(Path(".").rglob("meta.json"))
         if not candidates:
             self.skipTest("meta.json henuz olusturulmamis; beyaz liste sozlesmesi dogrulandi.")
@@ -119,3 +112,7 @@ if __name__ == "__main__":
             allowed,
             f"{candidates[0]} ozellikleri beyaz liste ile eslesmiyor.",
         )
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
