@@ -82,3 +82,40 @@ class TestDataContract(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+    def test_beyaz_liste_ve_meta_json_eslesmesi(self) -> None:
+        import json
+
+        whitelist_path = Path("contracts/ozellik_beyaz_liste.json")
+        self.assertTrue(whitelist_path.exists(), "contracts/ozellik_beyaz_liste.json bulunamadi.")
+
+        spec = json.loads(whitelist_path.read_text(encoding="utf-8"))
+        allowed = set(spec["allowed_features"])
+        forbidden_cols = set(spec["forbidden_columns"])
+        forbidden_prefixes = tuple(spec["forbidden_prefixes"])
+
+        # Yasakli sutun ve oneklerin beyaz listede olmadigini dogrula
+        self.assertFalse(allowed & forbidden_cols, "Yasakli sutun beyaz listede yer alamaz.")
+        for col in allowed:
+            self.assertFalse(
+                col.startswith(forbidden_prefixes),
+                f"Yasakli onekli sutun beyaz listede yer alamaz: {col}",
+            )
+
+        # Varsa meta.json icindeki ozellik listesini beyaz liste ile eslestir
+        candidates = sorted(Path(".").rglob("meta.json"))
+        if not candidates:
+            self.skipTest("meta.json henuz olusturulmamis; beyaz liste sozlesmesi dogrulandi.")
+
+        meta_data = json.loads(candidates[0].read_text(encoding="utf-8"))
+        meta_features = (
+            meta_data.get("features")
+            or meta_data.get("feature_names")
+            or meta_data.get("ozellikler")
+        )
+        self.assertIsNotNone(meta_features, f"{candidates[0]} icinde ozellik listesi bulunamadi.")
+        self.assertEqual(
+            set(meta_features),
+            allowed,
+            f"{candidates[0]} ozellikleri beyaz liste ile eslesmiyor.",
+        )

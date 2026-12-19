@@ -1,0 +1,22 @@
+{
+  "model": "fct_israf_risk_egitim",
+  "target": "hedef_ham_fire_orani",
+  "forbidden_prefixes": ["hedef_ham_", "ref_"],
+  "forbidden_columns": [
+    "israf_kayit_id",
+    "siparis_tarihi",
+    "donem",
+    "fire_orani",
+    "mevcut_stok",
+    "satilan_adet",
+    "zayi_adet",
+    "potansiyel_ciro_kaybi"
+  ],
+  "allowed_features": [
+    "magaza_id",
+    "urun_adi",
+    "gecmis_fire_ort_k5",
+    "gecmis_satis_ort_k5",
+    "gecmis_gozlem_sayisi"
+  ]
+}
