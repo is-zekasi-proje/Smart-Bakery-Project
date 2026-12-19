@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import json
 import math
@@ -102,7 +102,7 @@ class TestDataContract(unittest.TestCase):
         self.assertEqual(len(spec["allowed_features"]), 15)
         self._dogrula_meta_sozlesmesi(spec, spec["allowed_features"])
 
-        candidates = sorted(Path(".").rglob("meta.json"))
+        candidates = sorted(Path("models").glob("*.meta.json"))
         if not candidates:
             self.skipTest("meta.json henuz olusturulmamis; beyaz liste sozlesmesi dogrulandi.")
 
