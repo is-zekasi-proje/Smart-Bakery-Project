@@ -135,5 +135,16 @@ class TestDataContract(unittest.TestCase):
                 self._dogrula_meta_sozlesmesi(spec, sizinti_data["features"])
 
 
+    def test_girdi_semasi_sozlesmesi(self) -> None:
+        schema_path = Path("contracts/schema.json")
+        self.assertTrue(schema_path.exists(), "contracts/schema.json bulunamadi.")
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        cols = schema.get("columns", {})
+        for req in ("magaza_id", "urun_adi", "tarih", "hava_durumu", "sicaklik"):
+            self.assertIn(req, cols, f"Eksik sema kolonu: {req}")
+        self.assertTrue(len(cols["magaza_id"]["allowed_values"]) > 0)
+        self.assertTrue(len(cols["urun_adi"]["allowed_values"]) > 0)
+        self.assertLessEqual(cols["sicaklik"]["min"], cols["sicaklik"]["max"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

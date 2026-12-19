@@ -1,0 +1,84 @@
+{
+  "version": "1.0",
+  "model": "fct_israf_risk_egitim",
+  "grain": [
+    "magaza_id",
+    "urun_adi",
+    "siparis_tarihi"
+  ],
+  "columns": {
+    "magaza_id": {
+      "type": "string",
+      "nullable": false,
+      "allowed_values": [
+        "ST01",
+        "ST02",
+        "ST03"
+      ]
+    },
+    "urun_adi": {
+      "type": "string",
+      "nullable": false,
+      "allowed_values": [
+        "Biscuit",
+        "Black Forest Cake",
+        "Bread",
+        "Brown Bread",
+        "Butter",
+        "Butterscotch Cake",
+        "Cheese",
+        "Chocolate Cake",
+        "Chocolate Cookies",
+        "Chocolate Cupcake",
+        "Chocolate Muffin",
+        "Coffee Powder",
+        "Cold Coffee",
+        "Cookies",
+        "Cupcake",
+        "Donut",
+        "Honey",
+        "Jam",
+        "Juice",
+        "Milk",
+        "Muffin",
+        "Nankhatai",
+        "Paav",
+        "Paneer",
+        "Pastry",
+        "Peanut Butter",
+        "Pineapple Cake",
+        "Puff",
+        "Rusk",
+        "Soft Drink",
+        "Tea Cake",
+        "Tea Powder",
+        "Vanilla Cupcake",
+        "White Cream Roll",
+        "Whole Wheat Bread"
+      ]
+    },
+    "tarih": {
+      "type": "date",
+      "nullable": false,
+      "source_column": "siparis_tarihi"
+    },
+    "hava_durumu": {
+      "type": "string",
+      "nullable": true,
+      "allowed_values": [
+        "Clear",
+        "Cold",
+        "Foggy",
+        "Hot",
+        "Humid",
+        "Rainy"
+      ]
+    },
+    "sicaklik": {
+      "type": "number",
+      "nullable": true,
+      "min": 8.1,
+      "max": 44.9
+    }
+  }
+}
