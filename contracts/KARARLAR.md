@@ -43,3 +43,14 @@ Rastgele ayrım yapılmaz. Tabloda `donem` sütunu bu etiketi taşır.
 - **Canlıda geçmiş-pencere değerleri:** Tahmin anında `(magaza_id, urun_adi)` bazında son 5 gözlemin özeti `data/marts/fct_israf_risk_egitim.parquet` üzerinden lookup ile alınır.
 - **Soğuk başlangıç:** Geçmiş kaydı olmayan çiftlerde `gecmis_gozlem_sayisi = 0` ve ortalama sütunlar `NULL` döner.
 - **Özellik listesi ve sızıntı önleme:** `hedef_ham_*`, `ref_*`, `israf_kayit_id`, `siparis_tarihi` ve `donem` özellik değildir; model tarafı listeyi `contracts/ozellik_beyaz_liste.json` ile eşleştirir.
+## 5. Çıktı biçimi
+`data/marts/fct_israf_risk_egitim.parquet` (dbt post-hook ile otomatik yazılır).
+
+## 6. Değişiklik kuralı
+Bu belge ve `contracts/` altındaki her dosya yalnızca **iki onaylı PR** ile değişir.
+
+## 7. Bilinen sınırlılıklar
+- **Hedef tanımı:** Eğitim kümesinde `fire_orani` 75. yüzdeliği 50,0'dır ve bu aynı zamanda en yüksek değerdir. `>=` kuralıyla pozitif oran ≈ %38,8'dir (plandaki ~%25 varsayımı tutmadı); "hep 0 de" taban çizgisi ≈ %61 accuracy verir.
+- **Sebep:** Satırların büyük çoğunluğunda `satilmayan_adet = 1` olduğundan `fire_orani` fiilen `100 / uretilen_adet`'tir. Pozitif sınıf, `uretilen_adet = 2` olan satırlara (6.428 satır) denk gelir. `uretilen_adet` v1'de yasaklı olduğundan model bunu dolaylı öğrenebilir.
+- **Karar:** Hedef tanımı v1'de değiştirilmez; sınırlılık Model Kartı'nda raporlanır. Alternatifler (mutlak israf hedefi, `uretilen_adet` ablasyonu) sonraki sürüme bırakılır.
+- **Şema genişletmesi:** Plandaki çıktıdaki tek `esik` alanı bilinçli olarak `hedef_esigi` ve `karar_esigi` olarak ikiye ayrılmıştır.
