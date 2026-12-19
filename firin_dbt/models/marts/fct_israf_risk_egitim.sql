@@ -1,4 +1,4 @@
-﻿with israf as (
+with israf as (
     select * from {{ ref('fct_israf_ve_fire_analizi') }}
 ),
 
@@ -23,6 +23,7 @@ select
     i.fire_orani as hedef_ham_fire_orani,
     i.fire_maliyeti as ref_fire_maliyeti,
     i.potansiyel_ciro_kaybi as ref_potansiyel_ciro_kaybi,
+    i.satilan_adet                                          as ref_satilan_adet,
     i.magaza_id,
     i.urun_adi,
     i.kategori,

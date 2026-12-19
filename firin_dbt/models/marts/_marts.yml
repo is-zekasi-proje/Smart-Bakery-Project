@@ -558,3 +558,12 @@ models:
       - name: gecmis_gozlem_sayisi
         tests:
           - not_null
+      - name: ref_satilan_adet
+        description: >
+          Aynı gün satılan adet. SADECE canlı serviste gecmis_satis_ort_k5'i
+          yeniden hesaplamak için. Model özelliği DEĞİLDİR (aynı gün sonucu = sızıntı).
+        data_tests:
+          - not_null
+          - deger_araliginda:
+              arguments:
+                min_deger: 0
