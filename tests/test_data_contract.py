@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -80,11 +81,7 @@ class TestDataContract(unittest.TestCase):
             fire_gecmis.append(float(fire_oran))
             satis_gecmis.append(float(ref_satis))
 
-    def test_beyaz_liste_ve_meta_json_eslesmesi(self) -> None:
-        whitelist_path = Path("contracts/ozellik_beyaz_liste.json")
-        self.assertTrue(whitelist_path.exists(), "contracts/ozellik_beyaz_liste.json bulunamadi.")
-
-        spec = json.loads(whitelist_path.read_text(encoding="utf-8"))
+    def _dogrula_meta_sozlesmesi(self, spec: dict, meta_features: list[str]) -> None:
         allowed = set(spec["allowed_features"])
         forbidden_cols = set(spec["forbidden_columns"])
         forbidden_prefixes = tuple(spec["forbidden_prefixes"])
@@ -95,6 +92,15 @@ class TestDataContract(unittest.TestCase):
                 col.startswith(forbidden_prefixes),
                 f"Yasakli onekli sutun beyaz listede yer alamaz: {col}",
             )
+        self.assertEqual(set(meta_features), allowed, "meta ozellikleri beyaz liste ile eslesmiyor.")
+
+    def test_beyaz_liste_ve_meta_json_eslesmesi(self) -> None:
+        whitelist_path = Path("contracts/ozellik_beyaz_liste.json")
+        self.assertTrue(whitelist_path.exists(), "contracts/ozellik_beyaz_liste.json bulunamadi.")
+
+        spec = json.loads(whitelist_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(spec["allowed_features"]), 15)
+        self._dogrula_meta_sozlesmesi(spec, spec["allowed_features"])
 
         candidates = sorted(Path(".").rglob("meta.json"))
         if not candidates:
@@ -107,11 +113,26 @@ class TestDataContract(unittest.TestCase):
             or meta_data.get("ozellikler")
         )
         self.assertIsNotNone(meta_features, f"{candidates[0]} icinde ozellik listesi bulunamadi.")
-        self.assertEqual(
-            set(meta_features),
-            allowed,
-            f"{candidates[0]} ozellikleri beyaz liste ile eslesmiyor.",
-        )
+        self._dogrula_meta_sozlesmesi(spec, list(meta_features))
+
+    def test_ornek_meta_senaryolari_gecer_ve_sizintida_kirilir(self) -> None:
+        spec = json.loads(Path("contracts/ozellik_beyaz_liste.json").read_text(encoding="utf-8"))
+        allowed = list(spec["allowed_features"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ornek_gecerli = Path(tmp) / "ornek_gecerli.meta.json"
+            ornek_gecerli.write_text(json.dumps({"features": allowed}), encoding="utf-8")
+            gecerli_data = json.loads(ornek_gecerli.read_text(encoding="utf-8"))
+            self._dogrula_meta_sozlesmesi(spec, gecerli_data["features"])
+
+            ornek_sizinti = Path(tmp) / "ornek_sizinti.meta.json"
+            ornek_sizinti.write_text(
+                json.dumps({"features": allowed + ["hedef_ham_fire_orani"]}),
+                encoding="utf-8",
+            )
+            sizinti_data = json.loads(ornek_sizinti.read_text(encoding="utf-8"))
+            with self.assertRaises(AssertionError):
+                self._dogrula_meta_sozlesmesi(spec, sizinti_data["features"])
 
 
 if __name__ == "__main__":
