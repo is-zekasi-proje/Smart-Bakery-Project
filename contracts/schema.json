@@ -83,24 +83,44 @@
     }
   },
   "output": {
-    "yuksek_israf_riski": {
-      "type": "integer",
-      "allowed_values": [
-        0,
-        1
-      ]
-    },
-    "risk_olasiligi": {
+    "type": "object",
+    "required": [
+      "yuksek_israf_riski",
+      "risk_olasiligi",
+      "karar_esigi",
+      "model_surumu"
+    ],
+    "properties": {
+      "yuksek_israf_riski": {
+        "type": "integer",
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "risk_olasiligi": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 1.0
+      },
+      "karar_esigi": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 1.0
+      },
+      "model_surumu": {
+        "type": "string"
+      }
+    }
+  },
+  "thresholds": {
+    "hedef_esigi": {
       "type": "number",
-      "min": 0,
-      "max": 1
+      "description": "Egitim kumesinden turetilen hedef esigi"
     },
     "karar_esigi": {
       "type": "number",
       "description": "CV ile secilen olasilik esigi"
-    },
-    "model_surumu": {
-      "type": "string"
     }
   }
 }
