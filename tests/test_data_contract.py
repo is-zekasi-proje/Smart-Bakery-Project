@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 import math
@@ -99,7 +99,8 @@ class TestDataContract(unittest.TestCase):
         self.assertTrue(whitelist_path.exists(), "contracts/ozellik_beyaz_liste.json bulunamadi.")
 
         spec = json.loads(whitelist_path.read_text(encoding="utf-8"))
-        self.assertEqual(len(spec["allowed_features"]), 15)
+        self.assertEqual(len(spec["allowed_features"]), 14)
+        self.assertNotIn("raf_omru_gun", spec["allowed_features"])
         self._dogrula_meta_sozlesmesi(spec, spec["allowed_features"])
 
         candidates = sorted(Path("models").glob("*.meta.json"))
@@ -145,6 +146,10 @@ class TestDataContract(unittest.TestCase):
         self.assertTrue(len(cols["magaza_id"]["allowed_values"]) > 0)
         self.assertTrue(len(cols["urun_adi"]["allowed_values"]) > 0)
         self.assertLessEqual(cols["sicaklik"]["min"], cols["sicaklik"]["max"])
+        self.assertFalse(cols["hava_durumu"]["nullable"])
+        self.assertFalse(cols["sicaklik"]["nullable"])
+        for alan in ("yuksek_israf_riski", "risk_olasiligi", "karar_esigi", "model_surumu"):
+            self.assertIn(alan, schema.get("output", {}), f"Eksik cikti alani: {alan}")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
