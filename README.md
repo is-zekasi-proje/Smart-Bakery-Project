@@ -13,7 +13,7 @@ Doğrulanan satış özeti: 19.321 sipariş kalemi, 6.576 sipariş, 500 müşter
 
 ## Veri akışı ve dbt Veri Ambarı Mimarisi
 
-Proje, dbt ile modellenen **toplam 8 modelden** (1 staging, 7 mart) oluşur:
+Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 7 mart) oluşur:
 
 1. `scripts/load_raw_data.py`, CSV dosyasını DuckDB'deki `raw.bakery_sales` tablosuna yükler.
 2. **dbt Staging Katmanı (`staging`)**:
@@ -220,7 +220,7 @@ Konteyner otomatik olarak başlatma adımlarını çalıştırsa da, manuel olar
 
 dbt doğrulamaları, model YAML dosyalarındaki test tanımları ve `firin_dbt/tests/` altındaki özel SQL testlerinden oluşur. Testleri çalıştırmak için `firin_dbt/` içinde `dbt build` kullanılır.
 
-Proje **92 veri testi** ve **8 dbt modelinden** oluşur; `dbt build` toplam **100 model ve test adımı** yürütür. Beş özel SQL testi: iki mutabakat (`assert_fct_staging_mutabakati`, `assert_musteri_harcamasi_mutabakati`), bir tutar/kâr iş kuralı (`assert_tutar_ve_kar_tutarli`), RFM segment kontrolü (`assert_rfm_tum_segmentler_dolu`) ve üretim önerisi iş kuralı (`assert_ideal_uretim_is_kurallari`).
+Proje **103 veri testi** ve **9 dbt modelinden** oluşur; `dbt build` toplam **112 model ve test adımı** yürütür. Altı özel SQL testi: iki mutabakat (`assert_fct_staging_mutabakati`, `assert_musteri_harcamasi_mutabakati`), bir tutar/kâr iş kuralı (`assert_tutar_ve_kar_tutarli`), RFM segment kontrolü (`assert_rfm_tum_segmentler_dolu`) ve üretim önerisi iş kuralı (`assert_ideal_uretim_is_kurallari`).
 
 - Birincil anahtar tekillik ve boş olmama kontrolleri (`unique`, `not_null`)
 - Boyut ve olgu tabloları arası referans bütünlüğü (`relationships`)
