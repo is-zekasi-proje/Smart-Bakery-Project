@@ -54,3 +54,7 @@ Bu belge ve `contracts/` altındaki her dosya yalnızca **iki onaylı PR** ile d
 - **Sebep:** Satırların büyük çoğunluğunda `satilmayan_adet = 1` olduğundan `fire_orani` fiilen `100 / uretilen_adet`'tir. Pozitif sınıf, `uretilen_adet = 2` olan satırlara (6.428 satır) denk gelir. `uretilen_adet` v1'de yasaklı olduğundan model bunu dolaylı öğrenebilir.
 - **Karar:** Hedef tanımı v1'de değiştirilmez; sınırlılık Model Kartı'nda raporlanır. Alternatifler (mutlak israf hedefi, `uretilen_adet` ablasyonu) sonraki sürüme bırakılır.
 - **Şema genişletmesi:** Plandaki çıktıdaki tek `esik` alanı bilinçli olarak `hedef_esigi` ve `karar_esigi` olarak ikiye ayrılmıştır.
+
+## Sözleşme Netleştirmeleri
+- Mevsim–ay eşlemesi: Aralık–Şubat `Winter`, Mart–Mayıs `Summer`, Haziran–Eylül `Monsoon`, Ekim–Kasım `Autumn`.
+- 2023–2024 dışında `festival_gunu_mu = 0` + uyarı (servis tarafında uygulanır).
