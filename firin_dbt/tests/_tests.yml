@@ -17,3 +17,8 @@ data_tests:
     description: Dokuz RFM segmentinin her birinde en az bir müşteri bulunmalıdır.
   - name: assert_ideal_uretim_is_kurallari
     description: Güvenlik stoku oranı bozulabilirlik seviyesine ve önerilen üretim miktarı formüle uymalıdır.
+  - name: assert_fct_israf_risk_egitim_sizinti_yok
+    description: >
+      Sızıntı denetimi: eğitim tablosunun sütun kümesi sözleşmedeki 22 sütunla birebir aynı olmalı,
+      geçmiş-pencere özellikleri bugünü içermeyen bağımsız k=5 hesabıyla eşleşmeli, anahtar
+      (mağaza, ürün, tarih) tekil olmalı, dönem sınırları ve soğuk başlangıç kuralı tutmalıdır.
