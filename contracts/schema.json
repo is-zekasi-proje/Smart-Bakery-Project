@@ -111,6 +111,26 @@
       "model_surumu": {
         "type": "string"
       }
+    },
+    "yuksek_israf_riski": {
+      "type": "integer",
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "risk_olasiligi": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "karar_esigi": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "model_surumu": {
+      "type": "string"
     }
   },
   "thresholds": {

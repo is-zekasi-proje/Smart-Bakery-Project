@@ -63,3 +63,4 @@ Bu belge ve `contracts/` altındaki her dosya yalnızca **iki onaylı PR** ile d
 - **Sebep:** Satırların büyük çoğunluğunda `satilmayan_adet = 1` olduğundan `fire_orani` fiilen `100 / uretilen_adet`'tir. Pozitif sınıf, `uretilen_adet = 2` olan satırlara (6.428 satır) denk gelir. `uretilen_adet` özellik olarak verilmese de model bunu `urun_adi` gibi diğer özelliklerden dolaylı öğrenebilir.
 - **Karar:** Hedef tanımı v1'de değiştirilmez; sınırlılık Model Kartı'nda raporlanır. Alternatifler (mutlak israf hedefi, `uretilen_adet` ablasyonu) sonraki sürüme bırakılır.
 - **Şema genişletmesi:** Plandaki çıktıdaki tek `esik` alanı bilinçli olarak `karar_esigi` olarak değiştirilmiştir; `hedef_esigi` Model Kartı ve `meta.json`'da kalır.
+- Ürün türetimi teyidi: kategori, saklama_tipi ve bozulabilirlik eğitim tablosunda ürün başına tekildir (urun_adi türetilebilir); raf_omru_gun değişkendir ve v1 beyaz listesinden çıkarılmıştır.
