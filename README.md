@@ -13,7 +13,7 @@ Doğrulanan satış özeti: 19.321 sipariş kalemi, 6.576 sipariş, 500 müşter
 
 ## Veri akışı ve dbt Veri Ambarı Mimarisi
 
-Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 7 mart) oluşur:
+Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 8 mart) oluşur:
 
 1. `scripts/load_raw_data.py`, CSV dosyasını DuckDB'deki `raw.bakery_sales` tablosuna yükler.
 2. **dbt Staging Katmanı (`staging`)**:
@@ -28,6 +28,7 @@ Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 7 mart) oluşur:
      - `fire_maliyeti`, satılmayan adet ile ortalama birim maliyetin; `potansiyel_ciro_kaybi`, satılmayan adet ile ortalama birim fiyatın çarpımıdır (gruplama düzeyinde).
      - **Beslediği Superset grafikleri (`viz_type`):** `Ortalama İsraf Oranı` (`big_number_total`), `Toplam Fire Maliyeti` (`big_number_total`), `Satılamayan Ürün Adedi` (`big_number_total`), `En Çok İsraf Edilen Top 10 Ürün` (`echarts_timeseries_bar`), `Kategori Bazlı İsraf Maliyeti Dağılımı` (`pie`), `Haftanın Günlerine Göre İsraf Risk Haritası (%)` (`heatmap_v2`), `Günlük Fire Maliyeti ve İsraf Trendi` (`echarts_area`).
    - `fct_ideal_uretim_tavsiyesi`: Mağaza × ürün × haftanın günü düzeyinde üretim tavsiyesi (735 satır).
+   - `fct_israf_risk_egitim`: İsraf riski eğitim tablosu.
      - **dbt SQL çıktı kolonları:** `tavsiye_id`, `magaza_id`, `urun_adi`, `kategori`, `bozulabilirlik`, `raf_omru_gun`, `saklama_tipi`, `haftanin_gunu`, `haftanin_gunu_no`, `hafta_sonu_mu`, `gozlem_sayisi`, `ortalama_gunluk_satis`, `min_gunluk_satis`, `max_gunluk_satis`, `ortalama_gecmis_fire_orani`, `guvenlik_stogu_orani`, `tavsiye_edilen_uretim_adedi`, `ortalama_birim_maliyet`, `ortalama_birim_fiyat`, `tahmini_uretim_maliyeti`, `tahmini_potansiyel_ciro`.
      - `guvenlik_stogu_orani` başlangıç politikasıdır: Very High %5, High %7, Medium %10, Low %12. `tavsiye_edilen_uretim_adedi`, geçmiş günlük satış ortalamasına bu oran uygulanıp yukarı yuvarlanarak hesaplanır.
      - **Oran gerekçesi:** `fct_israf_ve_fire_analizi` günlük mağaza × ürün gözlemlerindeki ortalama raf ömrü ve üretim ağırlıklı fire oranı (`100 * SUM(satilmayan_adet) / SUM(uretilen_adet)`) Very High için 2,1 gün / %27,68; High için 4,2 gün / %32,98; Medium için 46,9 gün / %35,27; Low için 179,6 gün / %30,54'tür. Veride stock-out ölçümü bulunmadığından tampon oranları başlangıç politikasıdır; saha verisiyle izlenmelidir.
@@ -45,7 +46,7 @@ Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 7 mart) oluşur:
    - `dim_tarih`: Takvim boyutu (731 gün; 2023-01-01–2024-12-31).
      - **dbt SQL çıktı kolonları:** `tarih`, `yil`, `ceyrek`, `ay`, `ay_adi`, `gun`, `haftanin_gunu`, `haftanin_gunu_no`, `hafta_sonu_mu`, `mevsim`, `festival`, `festival_gunu_mu`, `hava_durumu`, `sicaklik`.
    - **Dashboard filtre eşlemesi:** Ürün kategorisi filtresi `dim_urunler`, mağaza filtresi `fct_israf_ve_fire_analizi`, müşteri segmenti filtresi `dim_musteri_rfm` dataset'ine bağlıdır. Tarih aralığı filtresinin dashboard API metadata'sında belirli bir dataset hedefi yoktur.
-4. Mart tabloları `data/marts/` klasörüne Parquet dosyası olarak yazılır (`dim_musteriler.parquet`, `dim_musteri_rfm.parquet`, `dim_urunler.parquet`, `dim_tarih.parquet`, `fct_satislar.parquet`, `fct_israf_ve_fire_analizi.parquet`, `fct_ideal_uretim_tavsiyesi.parquet`).
+4. Mart tabloları `data/marts/` klasörüne Parquet dosyası olarak yazılır (`dim_musteriler.parquet`, `dim_musteri_rfm.parquet`, `dim_urunler.parquet`, `dim_tarih.parquet`, `fct_satislar.parquet`, `fct_israf_ve_fire_analizi.parquet`, `fct_ideal_uretim_tavsiyesi.parquet`),`fct_israf_risk_egitim.parquet`.
 5. `import_data.py` (veya `scripts/import_data.py`) betiği ile Parquet mart verileri Docker üzerinde koşan PostgreSQL (`smartbakery_db`) veritabanına aktarılır.
 6. DBeaver ile SQL analizleri yapılır ve Apache Superset üzerinde interaktif iş zekası dashboard'ları oluşturulur.
 
@@ -61,7 +62,9 @@ Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 7 mart) oluşur:
 - **Python 3.12** / SQLAlchemy & Pandas
 
 ## Klasörler
-
+- `docs/`: dbt docs sayfası ve veri sözlüğü
+- `contracts/`: Veri sözleşmeleri, şema tanımları ve proje kararları.
+- `tests/`: Proje genelindeki ek test dosyaları.
 - `data/raw/`: ham veri (CSV)
 - `data/marts/`: dbt çıktısı olan Parquet dosyaları
 - `scripts/`: veri yükleme, PostgreSQL aktarımı ve dokümantasyon scriptleri
@@ -220,15 +223,35 @@ Konteyner otomatik olarak başlatma adımlarını çalıştırsa da, manuel olar
 
 dbt doğrulamaları, model YAML dosyalarındaki test tanımları ve `firin_dbt/tests/` altındaki özel SQL testlerinden oluşur. Testleri çalıştırmak için `firin_dbt/` içinde `dbt build` kullanılır.
 
-Proje **103 veri testi** ve **9 dbt modelinden** oluşur; `dbt build` toplam **112 model ve test adımı** yürütür. Altı özel SQL testi: iki mutabakat (`assert_fct_staging_mutabakati`, `assert_musteri_harcamasi_mutabakati`), bir tutar/kâr iş kuralı (`assert_tutar_ve_kar_tutarli`), RFM segment kontrolü (`assert_rfm_tum_segmentler_dolu`) ve üretim önerisi iş kuralı (`assert_ideal_uretim_is_kurallari`).
+Proje **103 veri testi** ve **9 dbt modelinden** oluşur; `dbt build` toplam **112 model ve test adımı** yürütür. Altı özel SQL testi: iki mutabakat (`assert_fct_staging_mutabakati`, `assert_musteri_harcamasi_mutabakati`), bir tutar/kâr iş kuralı (`assert_tutar_ve_kar_tutarli`), RFM segment kontrolü (`assert_rfm_tum_segmentler_dolu`) ve üretim önerisi iş kuralı (`assert_ideal_uretim_is_kurallari`)assert_ideal_uretim_is_kurallari.
 
 - Birincil anahtar tekillik ve boş olmama kontrolleri (`unique`, `not_null`)
 - Boyut ve olgu tabloları arası referans bütünlüğü (`relationships`)
 - Şube kodları, haftanın günleri, ödeme ve saklama tipleri için kabul edilen değerler (`accepted_values`)
 - Fire oranı, puan, adet, tutar ve RFM puanları için değer aralığı kontrolleri (`deger_araliginda`)
 - Staging ile mart tabloları arasında satır sayısı ve ciro mutabakatı (`firin_dbt/tests/`)
-
+`assert_fct_israf_risk_egitim_sizinti_yok`
 ## Dokümantasyon
 
 - `docs/dbt_docs.html`: dbt docs sayfası (indirilip tarayıcıda açılabilir)
 - `docs/DATA_DICTIONARY.md`: veri sözlüğü
+
+
+---
+
+## Eğitim tablosu ve bilinen sınırlılıklar
+
+### İsraf Riski Eğitim Tablosu
+
+- `fct_israf_risk_egitim`: İsraf riski tahmin modellerinin eğitimi ve değerlendirilmesi için kullanılan mart tablosudur.
+- Parquet çıktısı: `data/marts/fct_israf_risk_egitim.parquet`
+- Modelin eşik tanımları ve veri sözleşmesi `contracts/` klasöründe tutulur.
+- Eğitim ve değerlendirme sürecinde hedef değişken ile karar eşiği birbirinden ayrı ele alınır.
+
+### Bilinen Sınırlılıklar
+
+- Veri seti yalnızca 2023-01-01 ile 2024-12-31 tarihleri arasını kapsar.
+- Veri setinde stock-out (stok tükenmesi) ölçümü bulunmadığından üretim güvenlik tamponları başlangıç politikasıdır.
+- Geçmiş satış ve fire verileri gelecekteki israf riskini kesin olarak garanti etmez.
+- 2023-2024 dışındaki festival bilgileri için servis tarafında varsayılan değer ve uyarı kuralı uygulanır.
+- Eğitim tablosunun gerçek kolonları ve hedef değişken tanımı, dbt modeli ve veri sözleşmesiyle birlikte değerlendirilmelidir.
