@@ -4,18 +4,20 @@ Tablo: `fct_israf_risk_egitim` (dbt mart modeli, her satır = mağaza × ürün 
 Kaynak: `fct_israf_ve_fire_analizi` (16.563 satır) + `dim_tarih`
 
 ## 1. Hedef
-- `yuksek_israf_riski = 1` ise günlük `fire_orani >= eşik`, değilse 0.
-- Eşik, **yalnızca eğitim kümesindeki 75. yüzdelikten** hesaplanır ve `meta.json`'a yazılır. [VARSAYIM]
-- Eşiği **B** hesaplar. dbt tablosu eşik içermez; ham fire oranını ve dönem etiketini verir.
+- `yuksek_israf_riski = 1` ise günlük `fire_orani >= hedef_esigi`, değilse 0.
+- `hedef_esigi`: Eğitim kümesinden (2023-01-01 → 2024-09-30) türetilen hedef eşiği (75. yüzdelik); dbt tablosunda yer almaz.
+- `karar_esigi`: Çapraz doğrulamada (CV) seçilen olasılık eşiği.
+- Eşiği **B** hesaplar; `meta.json`'a yazılır. [VARSAYIM]
 
 ## 2. Zaman ayrımı [VARSAYIM]
 | Dönem | Aralık |
 |---|---|
 | egitim | 2023-01-01 → 2024-09-30 |
 | test | 2024-10-01 → 2024-12-31 |
+
 Rastgele ayrım yapılmaz. Tabloda `donem` sütunu bu etiketi taşır.
 
-## 3. Sütun grupları
+## 3. Sütun grupları ve mevsim–ay eşlemesi
 | Grup | Sütunlar | Kural |
 |---|---|---|
 | Anahtar | `israf_kayit_id`, `siparis_tarihi` | Model özelliği DEĞİL |
@@ -24,6 +26,9 @@ Rastgele ayrım yapılmaz. Tabloda `donem` sütunu bu etiketi taşır.
 | Değerlendirme referansı | `ref_fire_maliyeti`, `ref_potansiyel_ciro_kaybi` | Sadece FP/FN maliyet yorumu için; özellik ASLA |
 | Servis referansı | `ref_satilan_adet` | Yalnızca canlı serviste `gecmis_satis_ort_k5` yeniden hesabı için; özellik ASLA |
 | Özellik (beyaz liste) | aşağıda | Karar anında bilinenler |
+
+- Mevsim–ay eşlemesi: Aralık–Şubat `Winter`, Mart–Mayıs `Summer`, Haziran–Eylül `Monsoon`, Ekim–Kasım `Autumn`.
+- 2023–2024 dışında `festival_gunu_mu = 0` + uyarı (servis tarafında uygulanır).
 
 ### Özellik beyaz listesi
 `magaza_id`, `urun_adi`, `kategori`, `saklama_tipi`, `bozulabilirlik`, `raf_omru_gun`,
@@ -43,6 +48,7 @@ Rastgele ayrım yapılmaz. Tabloda `donem` sütunu bu etiketi taşır.
 - **Canlıda geçmiş-pencere değerleri:** Tahmin anında `(magaza_id, urun_adi)` bazında son 5 gözlemin özeti `data/marts/fct_israf_risk_egitim.parquet` üzerinden lookup ile alınır.
 - **Soğuk başlangıç:** Geçmiş kaydı olmayan çiftlerde `gecmis_gozlem_sayisi = 0` ve ortalama sütunlar `NULL` döner.
 - **Özellik listesi ve sızıntı önleme:** `hedef_ham_*`, `ref_*`, `israf_kayit_id`, `siparis_tarihi` ve `donem` özellik değildir; model tarafı listeyi `contracts/ozellik_beyaz_liste.json` ile eşleştirir.
+
 ## 5. Çıktı biçimi
 `data/marts/fct_israf_risk_egitim.parquet` (dbt post-hook ile otomatik yazılır).
 
@@ -54,7 +60,3 @@ Bu belge ve `contracts/` altındaki her dosya yalnızca **iki onaylı PR** ile d
 - **Sebep:** Satırların büyük çoğunluğunda `satilmayan_adet = 1` olduğundan `fire_orani` fiilen `100 / uretilen_adet`'tir. Pozitif sınıf, `uretilen_adet = 2` olan satırlara (6.428 satır) denk gelir. `uretilen_adet` v1'de yasaklı olduğundan model bunu dolaylı öğrenebilir.
 - **Karar:** Hedef tanımı v1'de değiştirilmez; sınırlılık Model Kartı'nda raporlanır. Alternatifler (mutlak israf hedefi, `uretilen_adet` ablasyonu) sonraki sürüme bırakılır.
 - **Şema genişletmesi:** Plandaki çıktıdaki tek `esik` alanı bilinçli olarak `hedef_esigi` ve `karar_esigi` olarak ikiye ayrılmıştır.
-
-## Sözleşme Netleştirmeleri
-- Mevsim–ay eşlemesi: Aralık–Şubat `Winter`, Mart–Mayıs `Summer`, Haziran–Eylül `Monsoon`, Ekim–Kasım `Autumn`.
-- 2023–2024 dışında `festival_gunu_mu = 0` + uyarı (servis tarafında uygulanır).
