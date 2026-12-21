@@ -102,18 +102,11 @@ class TestDataContract(unittest.TestCase):
             fire_gecmis.append(float(fire_oran))
             satis_gecmis.append(float(ref_satis))
 
-    def _dogrula_meta_sozlesmesi(self, spec: dict, meta_features: list[str]) -> None:
-        allowed = set(spec["allowed_features"])
-        forbidden_cols = set(spec["forbidden_columns"])
-        forbidden_prefixes = tuple(spec["forbidden_prefixes"])
-
-        self.assertFalse(allowed & forbidden_cols, "Yasakli sutun beyaz listede yer alamaz.")
-        for col in allowed:
-            self.assertFalse(
-                col.startswith(forbidden_prefixes),
-                f"Yasakli onekli sutun beyaz listede yer alamaz: {col}",
-            )
-
+    def _dogrula_meta_sozlesmesi(self, spec: dict, ozellikler: list[str]) -> None:
+        allowed = list(spec["allowed_features"])
+        excluded = set(spec.get("excluded_from_v1_features", []))
+        assert ozellikler == allowed, f"Beklenen ozellik listesi eslesmiyor: {ozellikler}"
+        assert not (set(ozellikler) & excluded), "Yasakli ozellik meta icinde yer alamaz"
     def test_beyaz_liste_ve_meta_json_eslesmesi(self) -> None:
         whitelist_path = Path("contracts/ozellik_beyaz_liste.json")
         self.assertTrue(whitelist_path.exists(), "contracts/ozellik_beyaz_liste.json bulunamadi.")
