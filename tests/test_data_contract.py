@@ -174,9 +174,6 @@ class TestDataContract(unittest.TestCase):
         for alan in ("yuksek_israf_riski", "risk_olasiligi", "karar_esigi", "model_surumu"):
             self.assertIn(alan, schema.get("output", {}), f"Eksik cikti alani: {alan}")
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
     def test_ornek_meta_zorunlu_alan_ve_eksik_senaryosu(self) -> None:
         spec = json.loads(Path("contracts/ozellik_beyaz_liste.json").read_text(encoding="utf-8"))
         allowed = list(spec["allowed_features"])
@@ -197,3 +194,11 @@ if __name__ == "__main__":
         eksik_meta.pop("karar_esigi")
         with self.assertRaises(AssertionError):
             validate_meta_json_contract(eksik_meta, allowed)
+
+        sizinti_spec = dict(spec)
+        sizinti_spec["allowed_features"] = allowed[:-1] + ["fire_orani"]
+        with self.assertRaises(AssertionError):
+            self._dogrula_meta_sozlesmesi(sizinti_spec, sizinti_spec["allowed_features"])
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
