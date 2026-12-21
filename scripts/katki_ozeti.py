@@ -18,7 +18,6 @@ def numstat_ozeti() -> list[str]:
     kisiler = run(["git", "shortlog", "-sne", "--no-merges", "HEAD"]).splitlines()
     satirlar = ["| Kişi | Commit | Eklenen satır | Silinen satır | Dosya |", "|---|---|---|---|---|"]
     for k in kisiler:
-        if any(k in line for k in ("data/raw/", ".csv", ".parquet")):
                 continue
 sayi, _, kimlik = k.strip().partition("\t")
         ad = kimlik.rsplit(" <", 1)[0]
