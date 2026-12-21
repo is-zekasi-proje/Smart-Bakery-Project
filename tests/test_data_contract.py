@@ -1,3 +1,6 @@
+
+from __future__ import annotations
+
 REQUIRED_META_KEYS = {
     "features",
     "hedef_esigi",
@@ -18,7 +21,6 @@ def validate_meta_json_contract(meta: dict, expected_features: list[str]) -> Non
         val = meta[key]
         assert isinstance(val, dict) and {"baslangic", "bitis"}.issubset(val.keys()), f"{key} baslangic/bitis iceren nesne olmali"
 
-from __future__ import annotations
 
 import json
 import math
