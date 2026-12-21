@@ -33,5 +33,7 @@
     "gecmis_satis_ort_k5",
     "gecmis_gozlem_sayisi"
   ],
-  "excluded_from_v1_features": []
+  "excluded_from_v1_features": [
+    "raf_omru_gun"
+  ]
 }
