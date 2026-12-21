@@ -133,6 +133,7 @@ class TestDataContract(unittest.TestCase):
             self.skipTest("meta.json henuz olusturulmamis; beyaz liste sozlesmesi dogrulandi.")
 
         meta_data = json.loads(candidates[0].read_text(encoding="utf-8"))
+        validate_meta_json_contract(meta_data, list(spec["allowed_features"]))
         meta_features = (
             meta_data.get("features")
         )
