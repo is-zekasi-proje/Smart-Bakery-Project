@@ -64,16 +64,15 @@ Bu belge ve `contracts/` altındaki her dosya yalnızca **iki onaylı PR** ile d
 - **Karar:** Hedef tanımı v1'de değiştirilmez; sınırlılık Model Kartı'nda raporlanır. Alternatifler (mutlak israf hedefi, `uretilen_adet` ablasyonu) sonraki sürüme bırakılır.
 - **Şema genişletmesi:** Plandaki çıktıdaki tek `esik` alanı bilinçli olarak `karar_esigi` olarak değiştirilmiştir; `hedef_esigi` Model Kartı ve `meta.json`'da kalır.
 - Ürün türetimi teyidi: kategori, saklama_tipi ve bozulabilirlik eğitim tablosunda ürün başına tekildir (urun_adi türetilebilir); raf_omru_gun değişkendir ve v1 beyaz listesinden çıkarılmıştır.
-## 8. meta.json Spesifikasyonu (models/israf_risk_v1.meta.json)
+## 8. `meta.json` Spesifikasyonu (`models/israf_risk_v1.meta.json`)
 
-Eğitim çıktısı olarak üretilecek models/israf_risk_v1.meta.json dosyasında aşağıdaki alanlar zorunludur:
+Egitim ciktisi olarak uretilecek `models/israf_risk_v1.meta.json` dosyasinda asagidaki alanlar zorunludur:
 
-- eatures (list[str]): Eğitimde kullanılan özellik listesi (contracts/ozellik_beyaz_liste.json ile birebir eşleşmelidir).
-- hedef_esigi (float): Eğitim kümesinden hesaplanan 75. yüzdelik hedef eşiği (v1: 50.0).
-- karar_esigi (float): CV / doğrulama ile seçilen olasılık karar eşiği.
-- egitim_tarih_araligi (object/list veya str): Eğitim döneminin başlangıç ve bitiş tarihleri.
-- 	est_tarih_araligi (object/list veya str): Test döneminin başlangıç ve bitiş tarihleri.
-- sklearn_version (str): Eğitimde kullanılan scikit-learn sürümü.
-- git_sha (str): Eğitimin üretildiği Git commit SHA değeri.
-- model_surumu (str): Model sürüm etiketi (ör. 1).
-
+- `features` (list[str]): Egitimde kullanilan ozellik listesi (`contracts/ozellik_beyaz_liste.json` ile birebir eslesmelidir).
+- `hedef_esigi` (float): Egitim kumesinden hesaplanan 75. yuzdelik hedef esigi (v1: `50.0`).
+- `karar_esigi` (float): CV / dogrulama ile secilen olasilik karar esigi.
+- `egitim_tarih_araligi` (object): `{"baslangic": "YYYY-MM-DD", "bitis": "YYYY-MM-DD"}` biciminde ISO tarih araligi nesnesi.
+- `test_tarih_araligi` (object): `{"baslangic": "YYYY-MM-DD", "bitis": "YYYY-MM-DD"}` biciminde ISO tarih araligi nesnesi.
+- `sklearn_version` (str): Egitimde kullanilan `scikit-learn` surumu.
+- `git_sha` (str): Egitimin uretildigi Git commit SHA degeri.
+- `model_surumu` (str): Model surum etiketi (or. `v1`).

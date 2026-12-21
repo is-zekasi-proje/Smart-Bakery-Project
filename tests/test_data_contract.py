@@ -1,3 +1,23 @@
+REQUIRED_META_KEYS = {
+    "features",
+    "hedef_esigi",
+    "karar_esigi",
+    "egitim_tarih_araligi",
+    "test_tarih_araligi",
+    "sklearn_version",
+    "git_sha",
+    "model_surumu",
+}
+
+def validate_meta_json_contract(meta: dict, expected_features: list[str]) -> None:
+    missing = REQUIRED_META_KEYS - set(meta.keys())
+    assert not missing, f"Eksik meta.json alanlari: {sorted(missing)}"
+    assert "feature_names" not in meta and "ozellikler" not in meta, "Alternatif anahtarlar kabul edilmez; yalnizca features kullanilmali"
+    assert isinstance(meta["features"], list) and meta["features"] == expected_features
+    for key in ("egitim_tarih_araligi", "test_tarih_araligi"):
+        val = meta[key]
+        assert isinstance(val, dict) and {"baslangic", "bitis"}.issubset(val.keys()), f"{key} baslangic/bitis iceren nesne olmali"
+
 from __future__ import annotations
 
 import json

@@ -1,11 +1,11 @@
 # Katkı Özeti
 
-Üretim tarihi: 2026-12-20 | Dal: `fix/a-readme-sozlesme-geri-yukle` @ `c8b809f`
+Üretim tarihi: 2026-12-21 | Dal: `fix/a-readme-sozlesme-geri-yukle` @ `ef90a9d`
 Bu dosya `scripts/katki_ozeti.py` ile git geçmişinden otomatik üretilir; elle düzenlemeyin.
 
 ## Commit sayıları (`git shortlog -sne --no-merges`)
 ```text
-33	sebnemkaya <e.sebnemkaya@gmail.com>
+37	sebnemkaya <e.sebnemkaya@gmail.com>
      9	Zeynep <zeynepcindir8@gmail.com>
      1	Beyza Karagoz <bzydogan@gmail.com>
 ```
@@ -13,7 +13,7 @@ Bu dosya `scripts/katki_ozeti.py` ile git geçmişinden otomatik üretilir; elle
 ## Kişi başı satır ve dosya (`git log --numstat`)
 | Kişi | Commit | Eklenen satır | Silinen satır | Dosya |
 |---|---|---|---|---|
-| sebnemkaya | 33 | 1828 | 736 | 22 |
+| sebnemkaya | 37 | 1991 | 835 | 22 |
 | Zeynep | 9 | 2627 | 526 | 40 |
 | Beyza Karagoz | 1 | 20721 | 0 | 37 |
 
