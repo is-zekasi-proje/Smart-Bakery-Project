@@ -105,8 +105,20 @@ class TestDataContract(unittest.TestCase):
     def _dogrula_meta_sozlesmesi(self, spec: dict, ozellikler: list[str]) -> None:
         allowed = list(spec["allowed_features"])
         excluded = set(spec.get("excluded_from_v1_features", []))
+        forbidden_cols = set(spec.get("forbidden_columns", []))
+        forbidden_prefixes = tuple(spec.get("forbidden_prefixes", []))
+
         assert ozellikler == allowed, f"Beklenen ozellik listesi eslesmiyor: {ozellikler}"
         assert not (set(ozellikler) & excluded), "Yasakli ozellik meta icinde yer alamaz"
+
+        for liste_adi, adaylar in (("features", ozellikler), ("allowed_features", allowed)):
+            yasak_eslesme = set(adaylar) & forbidden_cols
+            assert not yasak_eslesme, f"{liste_adi} yasakli sutun iceriyor: {sorted(yasak_eslesme)}"
+            onekle_eslesme = [
+                kol for kol in adaylar
+                if forbidden_prefixes and any(kol.startswith(on) for on in forbidden_prefixes)
+            ]
+            assert not onekle_eslesme, f"{liste_adi} yasakli onek iceriyor: {onekle_esme}"
     def test_beyaz_liste_ve_meta_json_eslesmesi(self) -> None:
         whitelist_path = Path("contracts/ozellik_beyaz_liste.json")
         self.assertTrue(whitelist_path.exists(), "contracts/ozellik_beyaz_liste.json bulunamadi.")
@@ -164,3 +176,24 @@ class TestDataContract(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+    def test_ornek_meta_zorunlu_alan_ve_eksik_senaryosu(self) -> None:
+        spec = json.loads(Path("contracts/ozellik_beyaz_liste.json").read_text(encoding="utf-8"))
+        allowed = list(spec["allowed_features"])
+        ornek_meta = {
+            "features": allowed,
+            "hedef_esigi": 50.0,
+            "karar_esigi": 0.5,
+            "egitim_tarih_araligi": {"baslangic": "2023-01-01", "bitis": "2024-09-30"},
+            "test_tarih_araligi": {"baslangic": "2024-10-01", "bitis": "2024-12-31"},
+            "sklearn_version": "1.5.0",
+            "git_sha": "deadbeef",
+            "model_surumu": "v1",
+        }
+        validate_meta_json_contract(ornek_meta, allowed)
+        self._dogrula_meta_sozlesmesi(spec, ornek_meta["features"])
+
+        eksik_meta = dict(ornek_meta)
+        eksik_meta.pop("karar_esigi")
+        with self.assertRaises(AssertionError):
+            validate_meta_json_contract(eksik_meta, allowed)
