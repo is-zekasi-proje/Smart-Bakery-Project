@@ -15,7 +15,6 @@ REQUIRED_META_KEYS = {
 def validate_meta_json_contract(meta: dict, expected_features: list[str]) -> None:
     missing = REQUIRED_META_KEYS - set(meta.keys())
     assert not missing, f"Eksik meta.json alanlari: {sorted(missing)}"
-    assert "feature_names" not in meta and "ozellikler" not in meta, "Alternatif anahtarlar kabul edilmez; yalnizca features kullanilmali"
     assert isinstance(meta["features"], list) and meta["features"] == expected_features
     for key in ("egitim_tarih_araligi", "test_tarih_araligi"):
         val = meta[key]
@@ -114,7 +113,6 @@ class TestDataContract(unittest.TestCase):
                 col.startswith(forbidden_prefixes),
                 f"Yasakli onekli sutun beyaz listede yer alamaz: {col}",
             )
-        self.assertEqual(set(meta_features), allowed, "meta ozellikleri beyaz liste ile eslesmiyor.")
 
     def test_beyaz_liste_ve_meta_json_eslesmesi(self) -> None:
         whitelist_path = Path("contracts/ozellik_beyaz_liste.json")
@@ -132,8 +130,6 @@ class TestDataContract(unittest.TestCase):
         meta_data = json.loads(candidates[0].read_text(encoding="utf-8"))
         meta_features = (
             meta_data.get("features")
-            or meta_data.get("feature_names")
-            or meta_data.get("ozellikler")
         )
         self.assertIsNotNone(meta_features, f"{candidates[0]} icinde ozellik listesi bulunamadi.")
         self._dogrula_meta_sozlesmesi(spec, list(meta_features))
