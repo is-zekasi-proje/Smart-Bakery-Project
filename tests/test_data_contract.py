@@ -58,6 +58,7 @@ def validate_meta_json_contract(meta: dict, expected_features: list[str] | None 
 
 import json
 import math
+import re
 import tempfile
 import unittest
 from datetime import date
