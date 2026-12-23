@@ -12,19 +12,55 @@ REQUIRED_META_KEYS = {
     "model_surumu",
 }
 
-def validate_meta_json_contract(meta: dict, expected_features: list[str]) -> None:
+def validate_meta_json_contract(meta: dict, expected_features: list[str] | None = None) -> None:
     missing = REQUIRED_META_KEYS - set(meta.keys())
     assert not missing, f"Eksik meta.json alanlari: {sorted(missing)}"
-    assert isinstance(meta["features"], list) and meta["features"] == expected_features
+    assert "feature_names" not in meta and "ozellikler" not in meta, (
+        "Alternatif anahtarlar kabul edilmez; yalnizca features kullanilmali"
+    )
+    features = meta["features"]
+    assert isinstance(features, list) and all(isinstance(x, str) for x in features), (
+        "features list[str] olmali"
+    )
+    if expected_features is not None:
+        assert features == expected_features, (
+            f"meta.json features beyaz liste ile eslesmiyor: {features}"
+        )
+
+    for key in ("hedef_esigi", "karar_esigi"):
+        val = meta[key]
+        assert isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val), (
+            f"{key} sonlu sayisal deger olmali"
+        )
+        assert isinstance(val, float), f"{key} float olmali, gelen: {type(val).__name__}"
+
+    karar_esigi = meta["karar_esigi"]
+    assert 0.0 <= karar_esigi <= 1.0, f"karar_esigi 0-1 araliginda olmali, gelen: {karar_esigi}"
+
     for key in ("egitim_tarih_araligi", "test_tarih_araligi"):
         val = meta[key]
-        assert isinstance(val, dict) and {"baslangic", "bitis"}.issubset(val.keys()), f"{key} baslangic/bitis iceren nesne olmali"
+        assert isinstance(val, dict) and {"baslangic", "bitis"}.issubset(val.keys()), (
+            f"{key} baslangic/bitis iceren nesne olmali"
+        )
+        bas_str, bit_str = val["baslangic"], val["bitis"]
+        assert isinstance(bas_str, str) and isinstance(bit_str, str), (
+            f"{key} tarihleri YYYY-MM-DD string olmali"
+        )
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", bas_str), f"{key}.baslangic YYYY-MM-DD olmali: {bas_str}"
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", bit_str), f"{key}.bitis YYYY-MM-DD olmali: {bit_str}"
+        bas_dt = date.fromisoformat(bas_str)
+        bit_dt = date.fromisoformat(bit_str)
+        assert bas_dt <= bit_dt, f"{key} baslangic <= bitis olmali: {bas_str} > {bit_str}"
+
+    for key in ("sklearn_version", "git_sha", "model_surumu"):
+        assert isinstance(meta[key], str) and meta[key].strip(), f"{key} bos olamaz"
 
 
 import json
 import math
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 import duckdb
@@ -118,7 +154,7 @@ class TestDataContract(unittest.TestCase):
                 kol for kol in adaylar
                 if forbidden_prefixes and any(kol.startswith(on) for on in forbidden_prefixes)
             ]
-            assert not onekle_eslesme, f"{liste_adi} yasakli onek iceriyor: {onekle_esme}"
+            assert not onekle_eslesme, f"{liste_adi} yasakli onek iceriyor: {onekle_eslesme}: {onekle_eslesme}"
     def test_beyaz_liste_ve_meta_json_eslesmesi(self) -> None:
         whitelist_path = Path("contracts/ozellik_beyaz_liste.json")
         self.assertTrue(whitelist_path.exists(), "contracts/ozellik_beyaz_liste.json bulunamadi.")
