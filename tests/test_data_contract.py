@@ -1,4 +1,4 @@
-
+﻿
 from __future__ import annotations
 
 REQUIRED_META_KEYS = {
@@ -48,8 +48,11 @@ def validate_meta_json_contract(meta: dict, expected_features: list[str] | None 
         )
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", bas_str), f"{key}.baslangic YYYY-MM-DD olmali: {bas_str}"
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", bit_str), f"{key}.bitis YYYY-MM-DD olmali: {bit_str}"
-        bas_dt = date.fromisoformat(bas_str)
-        bit_dt = date.fromisoformat(bit_str)
+        try:
+            bas_dt = date.fromisoformat(bas_str)
+            bit_dt = date.fromisoformat(bit_str)
+        except ValueError as exc:
+            raise AssertionError(f"{key} gecersiz takvim tarihi: {bas_str} / {bit_str}") from exc
         assert bas_dt <= bit_dt, f"{key} baslangic <= bitis olmali: {bas_str} > {bit_str}"
 
     for key in ("sklearn_version", "git_sha", "model_surumu"):
