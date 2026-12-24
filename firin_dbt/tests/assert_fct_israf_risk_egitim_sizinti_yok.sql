@@ -45,7 +45,7 @@ beklenen_sutunlar as (
             ('hedef_ham_fire_orani'), ('ref_fire_maliyeti'),
             ('ref_potansiyel_ciro_kaybi'), ('ref_satilan_adet'),
             ('magaza_id'), ('urun_adi'), ('kategori'), ('saklama_tipi'),
-            ('bozulabilirlik'), ('raf_omru_gun'), ('haftanin_gunu'),
+            ('bozulabilirlik'), ('haftanin_gunu'),
             ('hafta_sonu_mu'), ('mevsim'), ('hava_durumu'), ('sicaklik'),
             ('festival_gunu_mu'), ('gecmis_fire_ort_k5'),
             ('gecmis_satis_ort_k5'), ('gecmis_gozlem_sayisi')
