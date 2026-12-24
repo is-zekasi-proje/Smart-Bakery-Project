@@ -1,4 +1,4 @@
-# Model Kartı — `fct_israf_risk_egitim` (Bölüm A: Veri, Sözleşme ve Sızıntı Kanıtı)
+﻿# Model Kartı — `fct_israf_risk_egitim` (Bölüm A: Veri, Sözleşme ve Sızıntı Kanıtı)
 
 ## 1. Kapsam ve Amaç
 - **Model:** `firin_dbt/models/marts/fct_israf_risk_egitim.sql` (dbt mart modeli; her satır = `magaza_id × urun_adi × siparis_tarihi`).
@@ -16,13 +16,18 @@
 - **Kural:** `yuksek_israf_riski = 1` ise `fire_orani >= hedef_esigi`, değilse `0`.
 - **Eşik ayrımı:** `hedef_esigi` (eğitim kümesi 75. yüzdeliği, dbt tablosunda yok; **B** tarafından `meta.json`'a yazılır) ve `karar_esigi` (CV ile seçilen olasılık eşiği).
 - **Gözlenen dağılım:**
-  - `egitim`: 5.606 pozitif (**%38,80**), `p75_fire_orani = 50`. *(bilgi amaçlı; hedef eşiği yalnızca eğitim kümesinden hesaplanır)*
-  - `test`: 822 pozitif (**%38,88**), `p75_fire_orani = 50`.
+  - `egitim`: 5.606 pozitif (**%38,80**), `p75_fire_orani = 50`.
+  - `test`: 822 pozitif (**%38,88**), `p75_fire_orani = 50`. *(bilgi amaçlı; hedef eşiği yalnızca eğitim kümesinden hesaplanır)*
   - Toplam pozitif: **6.428** satır.
 
 ## 4. Özellik Beyaz Listesi ve Varsayımlar
 
-- v1 özellik beyaz listesi **14 özellik** içerir; `raf_omru_gun` eğitim verisinde ürün içinde değişken olduğu (ör. `Biscuit` 120, `Butter` 61 farklı değer) için v1 beyaz listesinden çıkarılmıştır.
+- v1 özellik beyaz listesi **14 özellik** içerir:
+  `magaza_id`, `urun_adi`, `kategori`, `saklama_tipi`, `bozulabilirlik`,
+  `haftanin_gunu`, `hafta_sonu_mu`, `mevsim`, `hava_durumu`, `sicaklik`,
+  `festival_gunu_mu`, `gecmis_fire_ort_k5`, `gecmis_satis_ort_k5`,
+  `gecmis_gozlem_sayisi`.
+- `raf_omru_gun`, eğitim verisinde ürün içinde değişken olduğu (ör. `Biscuit` 120, `Butter` 61 farklı değer) için v1 beyaz listesinden çıkarılmıştır.
 - `kategori`, `saklama_tipi` ve `bozulabilirlik` sütunları eğitim tablosunda ürün başına tek değerlidir (`urun_adi` üzerinden türetilebilir).
 - **Zaman ayrımı [VARSAYIM]:** Eğitim/test ayrımı zamansal olarak yapılmıştır; gelecekteki veri dağılımının geçmişle benzer kalacağı varsayılır.
 - **hava_durumu / sicaklik [VARSAYIM]:** Tahmin anında bu iki değerin kullanıcı veya güvenilir bir kaynaktan eksiksiz girileceği varsayılır (`nullable: false`).
