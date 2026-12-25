@@ -180,7 +180,8 @@ class TestDataContract(unittest.TestCase):
         )
 
         spec = json.loads(whitelist_path.read_text(encoding="utf-8"))
-        self.assertEqual(len(spec["allowed_features"]), 15)
+        self.assertEqual(len(spec["allowed_features"]), 14)
+        self.assertNotIn("raf_omru_gun", spec["allowed_features"])
 
         candidates = sorted(Path("models").glob("*.meta.json"))
         if not candidates:

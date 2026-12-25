@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "model": "fct_israf_risk_egitim",
   "grain": [
     "magaza_id",
@@ -60,11 +60,12 @@
     "tarih": {
       "type": "date",
       "nullable": false,
-      "source_column": "siparis_tarihi"
+      "source_column": "siparis_tarihi",
+      "description": "Girdideki tarih, egitim tablosundaki siparis_tarihi sutununa karsilik gelir"
     },
     "hava_durumu": {
       "type": "string",
-      "nullable": true,
+      "nullable": false,
       "allowed_values": [
         "Clear",
         "Cold",
@@ -76,9 +77,37 @@
     },
     "sicaklik": {
       "type": "number",
-      "nullable": true,
+      "nullable": false,
       "min": 8.1,
       "max": 44.9
+    }
+  },
+  "output": {
+    "yuksek_israf_riski": {
+      "type": "integer",
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "risk_olasiligi": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "karar_esigi": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "model_surumu": {
+      "type": "string"
+    }
+  },
+  "thresholds": {
+    "hedef_esigi": {
+      "type": "number",
+      "description": "Egitim kumesinden turetilen hedef esigi"
     }
   }
 }
