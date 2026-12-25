@@ -5,6 +5,6 @@ firin_dbt:
   outputs:
     dev:
       type: duckdb
-      path: ../data/bakery.duckdb
+      path: data/bakery.duckdb
       schema: main
       threads: 4

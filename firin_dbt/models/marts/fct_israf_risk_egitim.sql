@@ -29,7 +29,6 @@ select
     i.kategori,
     i.saklama_tipi,
     i.bozulabilirlik,
-    i.raf_omru_gun,
     t.haftanin_gunu,
     t.hafta_sonu_mu,
     i.mevsim,
