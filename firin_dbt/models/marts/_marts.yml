@@ -532,38 +532,71 @@ models:
                   - 'Uykudaki Değerliler'
                   - 'Kayıp Müşteriler'
   - name: fct_israf_risk_egitim
-    description: "SmartBakery 360 israf riski egitim ve degerlendirme tablosu (k=5 gecmis penceresi, sizintisiz)."
+    description: "Yüksek israf riski modeli için eğitim tablosu (mağaza x ürün x gün, 16.563 satır). Hedefin ham değerini, dönem etiketini, 14 özelliği ve geçmiş-pencere özelliklerini içerir. Eşik tabloda yoktur; hedef eşiğini B eğitim kümesinden hesaplar. Sözleşme: contracts/KARARLAR.md."
     columns:
       - name: israf_kayit_id
-        tests:
+        description: "Tekil anahtar (fct_israf_ve_fire_analizi.israf_kayit_id). Model özelliği DEĞİLDİR."
+        data_tests:
           - not_null
       - name: siparis_tarihi
-        tests:
+        description: "Gözlem günü. Anahtar ve sıralama için; model özelliği DEĞİLDİR."
+        data_tests:
           - not_null
       - name: donem
-        tests:
+        description: "Zaman ayrımı etiketi: egitim (2023-01-01 ile 2024-09-30) veya test (2024-10-01 ile 2024-12-31). Yalnızca bölmek için; özellik DEĞİLDİR."
+        data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['egitim', 'test']
       - name: hedef_ham_fire_orani
-        tests:
+        description: "Günlük fire oranı yüzdesi (hedefin ham değeri). B hedefi bu değer ile hedef eşiğinden üretir; özellik DEĞİLDİR."
+        data_tests:
           - not_null
-      - name: magaza_id
-        tests:
-          - not_null
-      - name: urun_adi
-        tests:
-          - not_null
-      - name: gecmis_gozlem_sayisi
-        tests:
-          - not_null
+      - name: ref_fire_maliyeti
+        description: "Gerçek fire maliyeti. Yalnızca FP/FN maliyet yorumu için referans; özellik ASLA."
+      - name: ref_potansiyel_ciro_kaybi
+        description: "Potansiyel ciro kaybı. Yalnızca değerlendirme referansı; özellik ASLA."
       - name: ref_satilan_adet
-        description: >
-          Aynı gün satılan adet. SADECE canlı serviste gecmis_satis_ort_k5'i
-          yeniden hesaplamak için. Model özelliği DEĞİLDİR (aynı gün sonucu = sızıntı).
+        description: "Aynı gün satılan adet. Yalnızca canlı serviste gecmis_satis_ort_k5 değerini yeniden hesaplamak için; özellik ASLA (aynı gün sonucu = sızıntı)."
         data_tests:
           - not_null
           - deger_araliginda:
               arguments:
                 min_deger: 0
+      - name: magaza_id
+        description: "Mağaza kodu (ST01, ST02, ST03). Özellik."
+        data_tests:
+          - not_null
+      - name: urun_adi
+        description: "Ürün adı (35 ürün). Özellik."
+        data_tests:
+          - not_null
+      - name: kategori
+        description: "Ürün kategorisi. Her ürün için tek değerdir; urun_adi'ndan türetilebilir. Özellik."
+      - name: saklama_tipi
+        description: "Saklama koşulu. Her ürün için tek değerdir. Özellik."
+      - name: bozulabilirlik
+        description: "Bozulma hızı (Low, Medium, High, Very High). Her ürün için tek değerdir. Özellik."
+      - name: raf_omru_gun
+        description: "Raf ömrü (gün). Tabloda durur ama v1 özellik listesinde YOKTUR: 35 ürünün 34'ünde aynı ürün için değişir ve girdi şemasında yoktur."
+      - name: haftanin_gunu
+        description: "Haftanın günü, İngilizce ad (Monday-Sunday). Özellik."
+      - name: hafta_sonu_mu
+        description: "Cumartesi veya Pazar mı. Özellik."
+      - name: mevsim
+        description: "Mevsim (Winter, Summer, Monsoon, Autumn). Aralık-Şubat Winter, Mart-Mayıs Summer, Haziran-Eylül Monsoon, Ekim-Kasım Autumn. Özellik."
+      - name: hava_durumu
+        description: "Hava durumu (6 çeşit). Boş değer yoktur; serviste girdide zorunludur. Tahmin olarak önceden bilindiği varsayılır. Özellik."
+      - name: sicaklik
+        description: "Sıcaklık (°C, 8,1 ile 44,9). Boş değer yoktur; serviste girdide zorunludur. Özellik."
+      - name: festival_gunu_mu
+        description: "O gün festival günü mü. 2023-2024 dışında serviste 0 atanır ve uyarı verilir. Özellik."
+      - name: gecmis_fire_ort_k5
+        description: "Aynı mağaza x ürünün BUGÜNDEN ÖNCEKİ son 5 gözleminin ortalama fire oranı (bugün dahil değil). 1-4 gözlemde eldeki kadarıyla ortalama; 0 gözlemde NULL. Özellik."
+      - name: gecmis_satis_ort_k5
+        description: "Aynı mağaza x ürünün bugünden önceki son 5 gözleminin ortalama satılan adedi. 0 gözlemde NULL. Özellik."
+      - name: gecmis_gozlem_sayisi
+        description: "Pencerede kullanılan gözlem sayısı (0 ile 5); ortalamaların güvenilirlik göstergesi. Özellik."
+        data_tests:
+          - not_null

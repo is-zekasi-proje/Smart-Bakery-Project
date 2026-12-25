@@ -24,6 +24,7 @@ TABLO_SIRASI = [
     "fct_satislar",
     "fct_israf_ve_fire_analizi",
     "fct_ideal_uretim_tavsiyesi",
+    "fct_israf_risk_egitim",
     "dim_musteriler",
     "dim_musteri_rfm",
     "dim_urunler",

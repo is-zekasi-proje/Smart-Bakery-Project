@@ -1,9 +1,70 @@
-﻿from __future__ import annotations
+﻿
+from __future__ import annotations
+
+REQUIRED_META_KEYS = {
+    "features",
+    "hedef_esigi",
+    "karar_esigi",
+    "egitim_tarih_araligi",
+    "test_tarih_araligi",
+    "sklearn_version",
+    "git_sha",
+    "model_surumu",
+}
+
+def validate_meta_json_contract(meta: dict, expected_features: list[str] | None = None) -> None:
+    missing = REQUIRED_META_KEYS - set(meta.keys())
+    assert not missing, f"Eksik meta.json alanlari: {sorted(missing)}"
+    assert "feature_names" not in meta and "ozellikler" not in meta, (
+        "Alternatif anahtarlar kabul edilmez; yalnizca features kullanilmali"
+    )
+    features = meta["features"]
+    assert isinstance(features, list) and all(isinstance(x, str) for x in features), (
+        "features list[str] olmali"
+    )
+    if expected_features is not None:
+        assert features == expected_features, (
+            f"meta.json features beyaz liste ile eslesmiyor: {features}"
+        )
+
+    for key in ("hedef_esigi", "karar_esigi"):
+        val = meta[key]
+        assert isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val), (
+            f"{key} sonlu sayisal deger olmali"
+        )
+        assert isinstance(val, float), f"{key} float olmali, gelen: {type(val).__name__}"
+
+    karar_esigi = meta["karar_esigi"]
+    assert 0.0 <= karar_esigi <= 1.0, f"karar_esigi 0-1 araliginda olmali, gelen: {karar_esigi}"
+
+    for key in ("egitim_tarih_araligi", "test_tarih_araligi"):
+        val = meta[key]
+        assert isinstance(val, dict) and {"baslangic", "bitis"}.issubset(val.keys()), (
+            f"{key} baslangic/bitis iceren nesne olmali"
+        )
+        bas_str, bit_str = val["baslangic"], val["bitis"]
+        assert isinstance(bas_str, str) and isinstance(bit_str, str), (
+            f"{key} tarihleri YYYY-MM-DD string olmali"
+        )
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", bas_str), f"{key}.baslangic YYYY-MM-DD olmali: {bas_str}"
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", bit_str), f"{key}.bitis YYYY-MM-DD olmali: {bit_str}"
+        try:
+            bas_dt = date.fromisoformat(bas_str)
+            bit_dt = date.fromisoformat(bit_str)
+        except ValueError as exc:
+            raise AssertionError(f"{key} gecersiz takvim tarihi: {bas_str} / {bit_str}") from exc
+        assert bas_dt <= bit_dt, f"{key} baslangic <= bitis olmali: {bas_str} > {bit_str}"
+
+    for key in ("sklearn_version", "git_sha", "model_surumu"):
+        assert isinstance(meta[key], str) and meta[key].strip(), f"{key} bos olamaz"
+
 
 import json
 import math
+import re
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 import duckdb
@@ -81,25 +142,30 @@ class TestDataContract(unittest.TestCase):
             fire_gecmis.append(float(fire_oran))
             satis_gecmis.append(float(ref_satis))
 
-    def _dogrula_meta_sozlesmesi(self, spec: dict, meta_features: list[str]) -> None:
-        allowed = set(spec["allowed_features"])
-        forbidden_cols = set(spec["forbidden_columns"])
-        forbidden_prefixes = tuple(spec["forbidden_prefixes"])
+    def _dogrula_meta_sozlesmesi(self, spec: dict, ozellikler: list[str]) -> None:
+        allowed = list(spec["allowed_features"])
+        excluded = set(spec.get("excluded_from_v1_features", []))
+        forbidden_cols = set(spec.get("forbidden_columns", []))
+        forbidden_prefixes = tuple(spec.get("forbidden_prefixes", []))
 
-        self.assertFalse(allowed & forbidden_cols, "Yasakli sutun beyaz listede yer alamaz.")
-        for col in allowed:
-            self.assertFalse(
-                col.startswith(forbidden_prefixes),
-                f"Yasakli onekli sutun beyaz listede yer alamaz: {col}",
-            )
-        self.assertEqual(set(meta_features), allowed, "meta ozellikleri beyaz liste ile eslesmiyor.")
+        assert ozellikler == allowed, f"Beklenen ozellik listesi eslesmiyor: {ozellikler}"
+        assert not (set(ozellikler) & excluded), "Yasakli ozellik meta icinde yer alamaz"
 
+        for liste_adi, adaylar in (("features", ozellikler), ("allowed_features", allowed)):
+            yasak_eslesme = set(adaylar) & forbidden_cols
+            assert not yasak_eslesme, f"{liste_adi} yasakli sutun iceriyor: {sorted(yasak_eslesme)}"
+            onekle_eslesme = [
+                kol for kol in adaylar
+                if forbidden_prefixes and any(kol.startswith(on) for on in forbidden_prefixes)
+            ]
+            assert not onekle_eslesme, f"{liste_adi} yasakli onek iceriyor: {onekle_eslesme}: {onekle_eslesme}"
     def test_beyaz_liste_ve_meta_json_eslesmesi(self) -> None:
         whitelist_path = Path("contracts/ozellik_beyaz_liste.json")
         self.assertTrue(whitelist_path.exists(), "contracts/ozellik_beyaz_liste.json bulunamadi.")
 
         spec = json.loads(whitelist_path.read_text(encoding="utf-8"))
-        self.assertEqual(len(spec["allowed_features"]), 15)
+        self.assertEqual(len(spec["allowed_features"]), 14)
+        self.assertNotIn("raf_omru_gun", spec["allowed_features"])
         self._dogrula_meta_sozlesmesi(spec, spec["allowed_features"])
 
         candidates = sorted(Path("models").glob("*.meta.json"))
@@ -107,10 +173,9 @@ class TestDataContract(unittest.TestCase):
             self.skipTest("meta.json henuz olusturulmamis; beyaz liste sozlesmesi dogrulandi.")
 
         meta_data = json.loads(candidates[0].read_text(encoding="utf-8"))
+        validate_meta_json_contract(meta_data, list(spec["allowed_features"]))
         meta_features = (
             meta_data.get("features")
-            or meta_data.get("feature_names")
-            or meta_data.get("ozellikler")
         )
         self.assertIsNotNone(meta_features, f"{candidates[0]} icinde ozellik listesi bulunamadi.")
         self._dogrula_meta_sozlesmesi(spec, list(meta_features))
@@ -145,6 +210,36 @@ class TestDataContract(unittest.TestCase):
         self.assertTrue(len(cols["magaza_id"]["allowed_values"]) > 0)
         self.assertTrue(len(cols["urun_adi"]["allowed_values"]) > 0)
         self.assertLessEqual(cols["sicaklik"]["min"], cols["sicaklik"]["max"])
+        self.assertFalse(cols["hava_durumu"]["nullable"])
+        self.assertFalse(cols["sicaklik"]["nullable"])
+        for alan in ("yuksek_israf_riski", "risk_olasiligi", "karar_esigi", "model_surumu"):
+            self.assertIn(alan, schema.get("output", {}), f"Eksik cikti alani: {alan}")
+
+    def test_ornek_meta_zorunlu_alan_ve_eksik_senaryosu(self) -> None:
+        spec = json.loads(Path("contracts/ozellik_beyaz_liste.json").read_text(encoding="utf-8"))
+        allowed = list(spec["allowed_features"])
+        ornek_meta = {
+            "features": allowed,
+            "hedef_esigi": 50.0,
+            "karar_esigi": 0.5,
+            "egitim_tarih_araligi": {"baslangic": "2023-01-01", "bitis": "2024-09-30"},
+            "test_tarih_araligi": {"baslangic": "2024-10-01", "bitis": "2024-12-31"},
+            "sklearn_version": "1.5.0",
+            "git_sha": "deadbeef",
+            "model_surumu": "v1",
+        }
+        validate_meta_json_contract(ornek_meta, allowed)
+        self._dogrula_meta_sozlesmesi(spec, ornek_meta["features"])
+
+        eksik_meta = dict(ornek_meta)
+        eksik_meta.pop("karar_esigi")
+        with self.assertRaises(AssertionError):
+            validate_meta_json_contract(eksik_meta, allowed)
+
+        sizinti_spec = dict(spec)
+        sizinti_spec["allowed_features"] = allowed[:-1] + ["fire_orani"]
+        with self.assertRaises(AssertionError):
+            self._dogrula_meta_sozlesmesi(sizinti_spec, sizinti_spec["allowed_features"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

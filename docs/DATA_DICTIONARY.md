@@ -13,6 +13,7 @@ Tip sütunu DuckDB'deki tipi gösterir; Parquet dosyalarında `DECIMAL` sütunla
 | [`fct_satislar`](#fct_satislar) | `marts` | 29 | Satış olgu tablosu. |
 | [`fct_israf_ve_fire_analizi`](#fct_israf_ve_fire_analizi) | `marts` | 19 | SmartBakery 360 gıda israfı ve fire analizi tablosu. |
 | [`fct_ideal_uretim_tavsiyesi`](#fct_ideal_uretim_tavsiyesi) | `marts` | 21 | SmartBakery 360 karar destek sistemi ideal günlük üretim tavsiyesi tablosu. |
+| [`fct_israf_risk_egitim`](#fct_israf_risk_egitim) | `marts` | 22 | Yüksek israf riski modeli için eğitim tablosu (mağaza x ürün x gün, 16.563 satır). |
 | [`dim_musteriler`](#dim_musteriler) | `marts` | 15 | Müşteri boyutu. |
 | [`dim_musteri_rfm`](#dim_musteri_rfm) | `marts` | 23 | Müşteri Recency (Yenilik), Frequency (Sıklık) ve Monetary (Parasal Değer) analiz tablosu. |
 | [`dim_urunler`](#dim_urunler) | `marts` | 12 | Ürün boyutu. |
@@ -114,12 +115,43 @@ SmartBakery 360 karar destek sistemi ideal günlük üretim tavsiyesi tablosu. M
 | `min_gunluk_satis` | INTEGER | Geçmişte bu günde görülen en düşük satış adedi. |  |
 | `max_gunluk_satis` | INTEGER | Geçmişte bu günde görülen en yüksek satış adedi. |  |
 | `ortalama_gecmis_fire_orani` | DECIMAL(5,1) | Geçmiş ortalama fire yüzdesi. |  |
-| `guvenlik_stogu_orani` | DECIMAL(3,2) | Dengeli başlangıç tamponu (Very High=%5, High=%7, Medium=%10, Low=%12). Fire/raf ömrü verisiyle ayarlanmıştır; stock-out gözlemi olmadığından saha verisiyle doğrulanmalıdır. |  |
+| `guvenlik_stogu_orani` | DECIMAL(3,2) | Dengeli başlangıç tamponu (Very High=%5, High=%7, Medium=%10, Low=%12). Fire/raf ömrü verisiyle ayarlanmıştır; stock-out gözlemi bulunmadığından saha verisiyle doğrulanmalıdır. |  |
 | `tavsiye_edilen_uretim_adedi` | INTEGER | Fırın ustasına tavsiye edilen ideal günlük üretim adedi. | >= 1, not_null |
 | `ortalama_birim_maliyet` | DECIMAL(10,2) | Ortalama birim maliyet. |  |
 | `ortalama_birim_fiyat` | DECIMAL(10,2) | Ortalama liste satış fiyatı. |  |
 | `tahmini_uretim_maliyeti` | DECIMAL(12,2) | Tavsiye edilen üretimin toplam tahmini maliyeti (tavsiye_edilen_uretim_adedi * ortalama_birim_maliyet). |  |
 | `tahmini_potansiyel_ciro` | DECIMAL(12,2) | Tavsiye edilen üretimin satılması halinde sağlayacağı tahmini ciro (tavsiye_edilen_uretim_adedi * ortalama_birim_fiyat). |  |
+
+## fct_israf_risk_egitim
+
+**Şema:** `marts`, **Tip:** table, **Kaynak kod:** `firin_dbt/models\marts\fct_israf_risk_egitim.sql`
+
+Yüksek israf riski modeli için eğitim tablosu (mağaza x ürün x gün, 16.563 satır). Hedefin ham değerini, dönem etiketini, 14 özelliği ve geçmiş-pencere özelliklerini içerir. Eşik tabloda yoktur; hedef eşiğini B eğitim kümesinden hesaplar. Sözleşme: contracts/KARARLAR.md.
+
+| Sütun | Tip | Açıklama | Testler |
+|---|---|---|---|
+| `israf_kayit_id` | VARCHAR | Tekil anahtar (fct_israf_ve_fire_analizi.israf_kayit_id). Model özelliği DEĞİLDİR. | not_null |
+| `siparis_tarihi` | DATE | Gözlem günü. Anahtar ve sıralama için; model özelliği DEĞİLDİR. | not_null |
+| `donem` | VARCHAR | Zaman ayrımı etiketi: egitim (2023-01-01 ile 2024-09-30) veya test (2024-10-01 ile 2024-12-31). Yalnızca bölmek için; özellik DEĞİLDİR. | accepted_values, not_null |
+| `hedef_ham_fire_orani` | DECIMAL(5,1) | Günlük fire oranı yüzdesi (hedefin ham değeri). B hedefi bu değer ile hedef eşiğinden üretir; özellik DEĞİLDİR. | not_null |
+| `ref_fire_maliyeti` | DECIMAL(12,2) | Gerçek fire maliyeti. Yalnızca FP/FN maliyet yorumu için referans; özellik ASLA. |  |
+| `ref_potansiyel_ciro_kaybi` | DECIMAL(12,2) | Potansiyel ciro kaybı. Yalnızca değerlendirme referansı; özellik ASLA. |  |
+| `ref_satilan_adet` | INTEGER | Aynı gün satılan adet. Yalnızca canlı serviste gecmis_satis_ort_k5 değerini yeniden hesaplamak için; özellik ASLA (aynı gün sonucu = sızıntı). | >= 0, not_null |
+| `magaza_id` | VARCHAR | Mağaza kodu (ST01, ST02, ST03). Özellik. | not_null |
+| `urun_adi` | VARCHAR | Ürün adı (35 ürün). Özellik. | not_null |
+| `kategori` | VARCHAR | Ürün kategorisi. Her ürün için tek değerdir; urun_adi'ndan türetilebilir. Özellik. |  |
+| `saklama_tipi` | VARCHAR | Saklama koşulu. Her ürün için tek değerdir. Özellik. |  |
+| `bozulabilirlik` | VARCHAR | Bozulma hızı (Low, Medium, High, Very High). Her ürün için tek değerdir. Özellik. |  |
+| `raf_omru_gun` | INTEGER | Raf ömrü (gün). Tabloda durur ama v1 özellik listesinde YOKTUR: 35 ürünün 34'ünde aynı ürün için değişir ve girdi şemasında yoktur. |  |
+| `haftanin_gunu` | VARCHAR | Haftanın günü, İngilizce ad (Monday-Sunday). Özellik. |  |
+| `hafta_sonu_mu` | BOOLEAN | Cumartesi veya Pazar mı. Özellik. |  |
+| `mevsim` | VARCHAR | Mevsim (Winter, Summer, Monsoon, Autumn). Aralık-Şubat Winter, Mart-Mayıs Summer, Haziran-Eylül Monsoon, Ekim-Kasım Autumn. Özellik. |  |
+| `hava_durumu` | VARCHAR | Hava durumu (6 çeşit). Boş değer yoktur; serviste girdide zorunludur. Tahmin olarak önceden bilindiği varsayılır. Özellik. |  |
+| `sicaklik` | DECIMAL(4,1) | Sıcaklık (°C, 8,1 ile 44,9). Boş değer yoktur; serviste girdide zorunludur. Özellik. |  |
+| `festival_gunu_mu` | BOOLEAN | O gün festival günü mü. 2023-2024 dışında serviste 0 atanır ve uyarı verilir. Özellik. |  |
+| `gecmis_fire_ort_k5` | DOUBLE | Aynı mağaza x ürünün BUGÜNDEN ÖNCEKİ son 5 gözleminin ortalama fire oranı (bugün dahil değil). 1-4 gözlemde eldeki kadarıyla ortalama; 0 gözlemde NULL. Özellik. |  |
+| `gecmis_satis_ort_k5` | DOUBLE | Aynı mağaza x ürünün bugünden önceki son 5 gözleminin ortalama satılan adedi. 0 gözlemde NULL. Özellik. |  |
+| `gecmis_gozlem_sayisi` | BIGINT | Pencerede kullanılan gözlem sayısı (0 ile 5); ortalamaların güvenilirlik göstergesi. Özellik. | not_null |
 
 ## dim_musteriler
 
@@ -151,7 +183,7 @@ Müşteri boyutu. Her satır bir müşteridir; demografik bilgiler ve satın alm
 
 **Şema:** `marts`, **Tip:** table, **Kaynak kod:** `firin_dbt/models\marts\dim_musteri_rfm.sql`
 
-Müşteri Recency (Yenilik), Frequency (Sıklık) ve Monetary (Parasal Değer) analiz tablosu. 500 müşterinin her birine 1-5 arası ntile puanları ve dokuz müşteri segmentinden birini atar. Eşit R/F/M değerleri musteri_id artan sırada; en sık mağaza ve favori ödeme yöntemi eşitlikleri alfabetik ilk değerle çözülür.
+Müşteri Recency (Yenilik), Frequency (Sıklık) ve Monetary (Parasal Değer) analiz tablosu. 500 müşterinin her birine 1-5 arası ntile puanları ve dokuz müşteri segmentinden birini atar. Eşit R/F/M değerleri `musteri_id` artan sırayla çözülür; en sık mağaza ve favori ödeme yöntemi eşitliğinde alfabetik ilk değer seçilir.
 
 **Birincil anahtar:** `musteri_id`
 
@@ -179,7 +211,7 @@ Müşteri Recency (Yenilik), Frequency (Sıklık) ve Monetary (Parasal Değer) a
 | `m_skoru` | BIGINT | Monetary skoru (1-5; 5 en çok harcayan). | aralık [1, 5], not_null |
 | `rfm_skoru` | VARCHAR | Üç haneli birleşik RFM skor metni (örn. '555', '321'). |  |
 | `rfm_ortalama_skor` | DECIMAL(3,2) | R, F ve M skorlarının aritmetik ortalaması. |  |
-| `rfm_segmenti` | VARCHAR | RFM segmenti: Şampiyonlar, Sadık Müşteriler, Yeni Müşteriler, Potansiyel Sadıklar, Gelişime Açık, Kaybedilme Riski Yüksek, Dikkat Gerektirenler, Uykudaki Değerliler, Kayıp Müşteriler. | accepted_values, not_null |
+| `rfm_segmenti` | VARCHAR | Müşteri RFM segmenti (Şampiyonlar, Sadık Müşteriler, Yeni Müşteriler, Potansiyel Sadıklar, Gelişime Açık, Kaybedilme Riski Yüksek, Dikkat Gerektirenler, Uykudaki Değerliler, Kayıp Müşteriler). | accepted_values, not_null |
 
 ## dim_urunler
 
@@ -255,7 +287,7 @@ Temizlenmiş fırın satış verisi. Her satır bir siparişteki bir ürün kale
 | `gun` | INTEGER | Ayın günü (1-31). |  |
 | `haftanin_gunu` | VARCHAR | Haftanın günü (Monday-Sunday). |  |
 | `hafta_sonu_mu` | BOOLEAN | Sipariş hafta sonu mu verildi (Cumartesi/Pazar). |  |
-| `saat` | INTEGER | Siparişin saat dilimi (7-21). |  |
+| `saat` | INTEGER | Siparişin verildiği günün saati (7-21). |  |
 | `mevsim` | VARCHAR | Mevsim (Winter, Summer, Monsoon, Autumn). |  |
 | `festival` | VARCHAR | O günkü festival; festival olmayan günlerde 'No Festival'. | not_null |
 | `hava_durumu` | VARCHAR | O günkü hava durumu. |  |
@@ -289,7 +321,7 @@ Sütun testlerine ek olarak `firin_dbt/tests/` klasöründeki testler:
 
 | Test | Açıklama |
 |---|---|
-| `assert_fct_israf_risk_egitim_sizinti_yok` |  |
+| `assert_fct_israf_risk_egitim_sizinti_yok` | Sızıntı denetimi: eğitim tablosunun sütun kümesi sözleşmedeki 22 sütunla birebir aynı olmalı, geçmiş-pencere özellikleri bugünü içermeyen bağımsız k=5 hesabıyla eşleşmeli, anahtar (mağaza, ürün, tarih) tekil olmalı, dönem sınırları ve soğuk başlangıç kuralı tutmalıdır. |
 | `assert_fct_staging_mutabakati` | Mutabakat: fct_satislar ile staging aynı satır sayısına ve ciroya sahip olmalıdır (dönüşümde satır kaybı veya çoğalması yok). |
 | `assert_ideal_uretim_is_kurallari` | Güvenlik stoku oranı bozulabilirlik seviyesine ve önerilen üretim miktarı formüle uymalıdır. |
 | `assert_musteri_harcamasi_mutabakati` | Mutabakat: dim_musteriler'deki toplam harcama ve sipariş sayısı fct_satislar ile aynı olmalıdır (müşteri özetinde join kaynaklı çoğalma yok). |

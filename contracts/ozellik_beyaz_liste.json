@@ -1,7 +1,10 @@
 {
   "model": "fct_israf_risk_egitim",
   "target": "hedef_ham_fire_orani",
-  "forbidden_prefixes": ["hedef_ham_", "ref_"],
+  "forbidden_prefixes": [
+    "hedef_ham_",
+    "ref_"
+  ],
   "forbidden_columns": [
     "israf_kayit_id",
     "siparis_tarihi",
@@ -20,7 +23,6 @@
     "kategori",
     "saklama_tipi",
     "bozulabilirlik",
-    "raf_omru_gun",
     "haftanin_gunu",
     "hafta_sonu_mu",
     "mevsim",
@@ -30,5 +32,8 @@
     "gecmis_fire_ort_k5",
     "gecmis_satis_ort_k5",
     "gecmis_gozlem_sayisi"
+  ],
+  "excluded_from_v1_features": [
+    "raf_omru_gun"
   ]
 }
