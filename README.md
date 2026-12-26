@@ -255,6 +255,7 @@ Ek olarak `tests/test_data_contract.py` (Python) şunları denetler: servis tara
 
 - `docs/dbt_docs.html`: dbt docs sayfası (indirilip tarayıcıda açılabilir)
 - `docs/DATA_DICTIONARY.md`: veri sözlüğü
+- `docs/MODEL_KARTI.md`: Model Kartı (veri, hedef ve sızıntı)
 - `docs/KATKI_OZETI.md`: ekip üyelerinin katkı özeti
 - `contracts/KARARLAR.md`: eğitim tablosu sözleşmesi ve bilinen sınırlılıklar
 - `contracts/ozellik_beyaz_liste.json`: modelin kullanabileceği özellikler ve yasaklı sütunlar
