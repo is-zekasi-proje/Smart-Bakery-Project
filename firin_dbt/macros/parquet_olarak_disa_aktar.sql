@@ -14,5 +14,5 @@
             {{ "," if not loop.last }}
         {%- endfor %}
         from {{ relation }}
-    ) to 'data/marts/{{ relation.identifier }}.parquet' (format parquet)
+    ) to '../data/marts/{{ relation.identifier }}.parquet' (format parquet)
 {% endmacro %}
