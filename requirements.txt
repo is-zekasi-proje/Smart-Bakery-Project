@@ -11,3 +11,8 @@ sqlalchemy>=2.0.0
 streamlit
 requests>=2.32.0
 python-dotenv>=1.0.1
+
+# Model katmanı
+scikit-learn==1.10.0
+joblib==1.6.0
+pytest==9.2.0
