@@ -135,6 +135,20 @@ class TestMlVeriVePipeline(unittest.TestCase):
         np.testing.assert_array_equal(dp1, dp2)
         self.assertTrue((dummy_1.predict(self.hazir.X_egitim) == 0).all())
 
+    def test_veri_hazirla_esigi_yalnizca_egitimden_hesaplar(self) -> None:
+        df = veri_yukle()
+        kucuk = pd.concat(
+            [df[df["donem"] == "egitim"].head(100), df[df["donem"] == "test"].head(100)],
+            ignore_index=True,
+        )
+        kucuk.loc[kucuk["donem"] == "egitim", HEDEF_HAM_SUTUNU] = 10.0
+        kucuk.loc[kucuk["donem"] == "test", HEDEF_HAM_SUTUNU] = 90.0
+
+        with tempfile.TemporaryDirectory() as tmp:
+            yol = Path(tmp) / "kucuk.parquet"
+            kucuk.to_parquet(yol)
+            self.assertEqual(veri_hazirla(parquet_yolu=yol).hedef_esigi, 10.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
