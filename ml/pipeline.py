@@ -96,7 +96,7 @@ def on_isleyici_olustur(ozellikler: list[str] | None = None) -> ColumnTransforme
 
     gecmis_boru = Pipeline(
         steps=[
-            ("sayisal", FunctionTransformer(gecmis_sayisal_cevir)),
+            ("sayisal", FunctionTransformer(gecmis_sayisal_cevir, feature_names_out="one-to-one")),
             ("imputer", SimpleImputer(strategy="median")),
             ("olcek", StandardScaler()),
         ]
@@ -107,7 +107,7 @@ def on_isleyici_olustur(ozellikler: list[str] | None = None) -> ColumnTransforme
             ("kategorik", OneHotEncoder(handle_unknown="ignore"), kategorik),
             ("sayisal", StandardScaler(), sayisal_eksiksiz),
             ("gecmis", gecmis_boru, sayisal_gecmis),
-            ("bool", FunctionTransformer(bool_iki_durumlu_cevir), bool_sutunlar),
+            ("bool", FunctionTransformer(bool_iki_durumlu_cevir, feature_names_out="one-to-one"), bool_sutunlar),
         ],
         remainder="drop",
     )
