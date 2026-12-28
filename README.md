@@ -64,7 +64,7 @@ Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 8 mart) oluşur:
 - **PostgreSQL 15 (Docker)**: analitik veri ambarı ve Superset metadata depolama katmanı.
 - **Apache Superset (Docker)**: modern, kurumsal seviyede veri görselleştirme ve BI platformu.
 - **Redis (Docker)**: Superset sorgu sonuçları ve oturum yönetimi için önbellekleme katmanı.
-- **Python 3.12** (asgari 3.11) / SQLAlchemy & Pandas
+- **Python 3.12** veya üstü / SQLAlchemy & Pandas
 
 ## Klasörler
 
@@ -81,7 +81,7 @@ Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 8 mart) oluşur:
 
 ## Kurulum ve çalıştırma
 
-Python 3.11 veya üstü gerekir (`python3 --version` ile kontrol edilebilir).
+Python 3.12 veya üstü gerekir (`python3 --version` ile kontrol edilebilir).
 
 ### 1. Python Ortamı ve dbt Modellemesi
 
