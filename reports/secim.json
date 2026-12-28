@@ -1,0 +1,12 @@
+{
+  "model": "DecisionTreeClassifier",
+  "parametreler": {
+    "max_depth": 8,
+    "min_samples_leaf": 20,
+    "random_state": 42
+  },
+  "karar_esigi": 0.36,
+  "maliyet_orani": 2.358064571716805,
+  "fn_bedeli": 79.77968605066002,
+  "fp_bedeli": 33.83269780122088
+}
