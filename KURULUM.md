@@ -6,7 +6,7 @@ Bu kılavuz, geliştirme ortamını yerel bilgisayarda kurar. Gizli değerleri b
 
 - Git: `git --version`
 - Docker Desktop: kurulu ve çalışır olmalı; kontrol için `docker info`
-- Python 3.11 veya üzeri: `python3 --version`
+- Python 3.12 veya üzeri: `python3 --version`
 - macOS'ta Homebrew gerekebilir; kurulum notları aşağıdadır.
 
 ## Kurulum
