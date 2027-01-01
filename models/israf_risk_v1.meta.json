@@ -1,0 +1,33 @@
+{
+  "features": [
+    "magaza_id",
+    "urun_adi",
+    "kategori",
+    "saklama_tipi",
+    "bozulabilirlik",
+    "haftanin_gunu",
+    "hafta_sonu_mu",
+    "mevsim",
+    "hava_durumu",
+    "sicaklik",
+    "festival_gunu_mu",
+    "gecmis_fire_ort_k5",
+    "gecmis_satis_ort_k5",
+    "gecmis_gozlem_sayisi"
+  ],
+  "hedef_esigi": 50.0,
+  "karar_esigi": 0.36,
+  "egitim_tarih_araligi": {
+    "baslangic": "2023-01-01",
+    "bitis": "2024-09-30"
+  },
+  "test_tarih_araligi": {
+    "baslangic": "2024-10-01",
+    "bitis": "2024-12-31"
+  },
+  "sklearn_version": "1.10.0",
+  "git_sha": "a92ff6eb830860f42600f518ae9ad1f61f6ad8f9",
+  "model_surumu": "v1",
+  "hedef_tanimi": "yuksek_israf_riski = 1 if hedef_ham_fire_orani >= hedef_esigi else 0 (hedef_esigi: egitim kumesi 75. yuzdelik)",
+  "python_version": "3.14.7"
+}

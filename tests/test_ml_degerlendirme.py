@@ -442,6 +442,46 @@ class TestMlDegerlendirme(unittest.TestCase):
         donusmus = boru[:-1].transform(X)
         self.assertEqual(len(adlar), donusmus.shape[1])
 
+    def test_calistir_hedef_esigini_yalnizca_egitimden_hesaplar(self) -> None:
+        df = veri_yukle()
+        kucuk = pd.concat(
+            [df[df["donem"] == "egitim"].head(100), df[df["donem"] == "test"].head(100)],
+            ignore_index=True,
+        )
+        egitim = kucuk["donem"] == "egitim"
+        kucuk.loc[egitim, "hedef_ham_fire_orani"] = np.where(np.arange(egitim.sum()) % 2 == 0, 10.0, 20.0)
+        kucuk.loc[~egitim, "hedef_ham_fire_orani"] = 90.0
+
+        class Dur(Exception):
+            pass
+
+        yakalanan = {}
+
+        def sahte_cv(*args, **kwargs):
+            yakalanan["y"] = np.asarray(kwargs["y"])
+            raise Dur
+
+        with tempfile.TemporaryDirectory() as tmp:
+            yol = Path(tmp) / "kucuk.parquet"
+            kucuk.to_parquet(yol)
+            with patch("ml.degerlendirme.cv_degerlendir", side_effect=sahte_cv):
+                with self.assertRaises(Dur):
+                    calistir(parquet_yolu=yol, rapor_klasoru=Path(tmp))
+
+        self.assertEqual(yakalanan["y"].mean(), 0.5)
+
+    def test_cv_degerlendir_zaman_serisinde_gunleri_bolmez(self) -> None:
+        df = veri_yukle()
+        df = df[df["donem"] == "egitim"].reset_index(drop=True)
+        y = (df["hedef_ham_fire_orani"] >= 50.0).astype(int)
+        aday = ModelAdayi("DummyClassifier", {"strategy": "most_frequent"}, aday_mi=False)
+
+        sonuc, _ = cv_degerlendir(df, y, ozellik_isimleri_getir(), "TimeSeriesSplit", [aday])
+
+        self.assertEqual(len(sonuc), 5)
+        for satir in sonuc.itertuples():
+            self.assertLess(satir.train_bitis, satir.val_baslangic)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

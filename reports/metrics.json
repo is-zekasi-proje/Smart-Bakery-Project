@@ -1,0 +1,67 @@
+{
+  "model": "DecisionTreeClassifier",
+  "parametreler": {
+    "max_depth": 8,
+    "min_samples_leaf": 20,
+    "random_state": 42
+  },
+  "hedef_esigi": 50.0,
+  "karar_esigi": 0.36,
+  "cv": {
+    "f1_mean_esik_050": 0.635343345777418,
+    "recall_mean_esik_050": 0.6869850076899646,
+    "f1_karar_esigi": 0.6610321884553138,
+    "recall_karar_esigi": 0.7956709956709956
+  },
+  "test": {
+    "satir_sayisi": 2114,
+    "pozitif_oran": 0.3888363292336802,
+    "accuracy": 0.6873226111636708,
+    "precision": 0.5760151085930123,
+    "recall": 0.7420924574209246,
+    "f1": 0.6485911749069644,
+    "roc_auc": 0.7650269673755019,
+    "confusion_matrix": {
+      "tn": 843,
+      "fp": 449,
+      "fn": 212,
+      "tp": 610
+    },
+    "fn_ref_fire_maliyeti_toplam": 6988.289999999999,
+    "fp_ref_potansiyel_ciro_kaybi_toplam": 39413.36
+  },
+  "dummy": {
+    "satir_sayisi": 2114,
+    "pozitif_oran": 0.3888363292336802,
+    "accuracy": 0.6111636707663197,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.5,
+    "confusion_matrix": {
+      "tn": 1292,
+      "fp": 0,
+      "fn": 822,
+      "tp": 0
+    },
+    "fn_ref_fire_maliyeti_toplam": 64454.119999999995,
+    "fp_ref_potansiyel_ciro_kaybi_toplam": 0.0
+  },
+  "hep_1": {
+    "satir_sayisi": 2114,
+    "pozitif_oran": 0.3888363292336802,
+    "accuracy": 0.3888363292336802,
+    "precision": 0.3888363292336802,
+    "recall": 1.0,
+    "f1": 0.5599455040871935,
+    "roc_auc": 0.5,
+    "confusion_matrix": {
+      "tn": 0,
+      "fp": 1292,
+      "fn": 0,
+      "tp": 822
+    },
+    "fn_ref_fire_maliyeti_toplam": 0.0,
+    "fp_ref_potansiyel_ciro_kaybi_toplam": 98247.45
+  }
+}
