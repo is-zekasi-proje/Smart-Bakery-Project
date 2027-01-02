@@ -78,7 +78,7 @@ Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 8 mart) oluşur:
 - `models/`: eğitilmiş model artefaktı (`israf_risk_v1.joblib`) ve sürüm metadata dosyası (`israf_risk_v1.meta.json`)
 - `reports/`: CV sonuçları, model kıyası, eşik analizi, seçim ve test metrik raporları
 - `notebooks/`: raporları ve modeli salt okunur görselleştiren karşılaştırma defteri
-- `tests/`: Python sözleşme ve model testleri (`test_data_contract.py`, `test_ml_model.py`)
+- `tests/`: Python sözleşme ve model testleri (`test_data_contract.py`, `test_ml_veri.py`, `test_ml_degerlendirme.py`, `test_ml_model.py`)
 - `docs/`: dbt docs sayfası, veri sözlüğü, model kartı ve katkı özeti
 - `docker-compose.yml`: PostgreSQL, Redis ve Superset konteyner yapılandırması
 - `import_data.py`: Parquet/DuckDB verilerini PostgreSQL'e aktaran ana betik
