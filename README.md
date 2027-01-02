@@ -74,8 +74,12 @@ Proje, dbt ile modellenen **toplam 9 modelden** (1 staging, 8 mart) oluşur:
 - `docker/`: PostgreSQL ve Superset yapılandırma dosyaları (`init.sql`, `superset_config.py`)
 - `firin_dbt/`: dbt projesi (modeller, testler, makrolar)
 - `contracts/`: eğitim tablosu veri sözleşmesi, özellik beyaz listesi, girdi şeması ve proje kararları
-- `tests/`: Python sözleşme testleri (`test_data_contract.py`)
-- `docs/`: dbt docs sayfası, veri sözlüğü ve katkı özeti
+- `ml/`: modelleme, ön işleme hattı, çapraz doğrulama, eşik seçimi ve final eğitim modülleri
+- `models/`: eğitilmiş model artefaktı (`israf_risk_v1.joblib`) ve sürüm metadata dosyası (`israf_risk_v1.meta.json`)
+- `reports/`: CV sonuçları, model kıyası, eşik analizi, seçim ve test metrik raporları
+- `notebooks/`: raporları ve modeli salt okunur görselleştiren karşılaştırma defteri
+- `tests/`: Python sözleşme ve model testleri (`test_data_contract.py`, `test_ml_model.py`)
+- `docs/`: dbt docs sayfası, veri sözlüğü, model kartı ve katkı özeti
 - `docker-compose.yml`: PostgreSQL, Redis ve Superset konteyner yapılandırması
 - `import_data.py`: Parquet/DuckDB verilerini PostgreSQL'e aktaran ana betik
 
@@ -249,14 +253,40 @@ Test türleri:
 - Fire oranı, puan, adet, tutar ve RFM puanları için değer aralığı kontrolleri (`deger_araliginda`)
 - Staging ile mart tabloları arasında satır sayısı ve ciro mutabakatı (`firin_dbt/tests/`)
 
-Ek olarak `tests/test_data_contract.py` (Python) şunları denetler: servis tarafı geçmiş-pencere hesabının dbt ile eşitliği, özellik beyaz listesi ile model `meta.json` eşleşmesi (B `models/*.meta.json` dosyasını ekleyene kadar atlanır) ve girdi şeması sözleşmesi. Çalıştırmak için proje kökünde: `python -m pytest tests -v`
+Ek olarak `tests/test_data_contract.py` (servis tarafı geçmiş-pencere hesabının dbt ile eşitliği, özellik beyaz listesi ile `models/israf_risk_v1.meta.json` eşleşmesi ve girdi şeması sözleşmesi) ile `tests/test_ml_model.py` (pipeline, eşik, determinizm, kirli ağaç ve gerçek artefakt tutarlılık testleri) proje kökünde şu komutla çalıştırılır: `python -m pytest tests -v`
+
+## Model
+
+Yüksek israf riski sınıflandırma modeli (`israf_risk_v1`), `fct_israf_risk_egitim` tablosundaki 14 beyaz liste özelliği ile `DecisionTreeClassifier` (`max_depth=8`, `min_samples_leaf=20`, `random_state=42`) kullanır. Hedef eşiği `hedef_esigi = 50,0` (yalnızca eğitim kümesi 75. yüzdeliği), olasılık karar eşiği `karar_esigi = 0,36`'dır (`TimeSeriesSplit(5)` fold dışı maliyet optimizasyonu). Ayrıntılı değerlendirme, hata analizi, maliyet varsayımları ve sınırlılıklar [docs/MODEL_KARTI.md](docs/MODEL_KARTI.md) (Bölüm B) dosyasındadır.
+
+Test dönemi özeti (`2024-10-01` – `2024-12-31`, 2.114 satır, `karar_esigi = 0,36`):
+
+| Yöntem | Accuracy | Precision | Recall | F1 | ROC-AUC | Alarm oranı |
+|---|---:|---:|---:|---:|---:|---:|
+| `DecisionTreeClassifier (8, 20)` | `0,687` | `0,576` | `0,742` | `0,649` | `0,765` | %50,1 |
+| `DummyClassifier` (`hep 0`) | `0,611` | `0,000` | `0,000` | `0,000` | `0,500` | %0,0 |
+| `Hep 1` | `0,389` | `0,389` | `1,000` | `0,560` | `0,500` | %100,0 |
+
+**Not:** Yalnızca `urun_adi` risk oranı kuralı (`0,36` eşiğinde, repoda betiği olmayan tek seferlik kontrol) testte `F1 = 0,656` ve `ROC-AUC = 0,765` vermektedir; model bu kuraldan daha iyi değildir ve `Indian Bakery`, `Savoury Bakery` ile `Pastry & Sweet` kategorilerinde düşük `recall` üretmektedir. Bu nedenle v1 modeli otomatik karar yerine referans/erken uyarı denemesi olarak konumlandırılmıştır.
+
+### Model komutları
+
+Proje kökünde sırasıyla çalıştırılır:
+
+- `python -m ml.degerlendirme`: `reports/cv_results.csv`, `reports/model_comparison.csv`, `reports/esik_analizi.csv`, `reports/varsayimlar.md` ve `reports/secim.json` dosyalarını yeniden yazar (durdurma kuralı tetiklenirse `reports/secim.json` silinir ve çıkış kodu `2` döner).
+- `python -m ml.egit`: temiz çalışma ağacı ister (`ml/`, `contracts/`, `data/`, `requirements.txt` altında commit edilmemiş veya izlenmeyen dosya olmamalıdır); `models/israf_risk_v1.joblib`, `models/israf_risk_v1.meta.json` ve `reports/metrics.json` dosyalarını yeniden yazar.
+- `python -m pytest tests -v`: sözleşme ve model testlerini çalıştırır; dosya yeniden yazmaz.
+
+`notebooks/01_model_karsilastirma.ipynb` defterini yeniden çalıştırmak için `jupyter` ve `matplotlib` ayrıca kurulmalıdır (`python -m pip install jupyter matplotlib`); bu paketler `requirements.txt`'de yoktur.
 
 ## Dokümantasyon
 
 - `docs/dbt_docs.html`: dbt docs sayfası (indirilip tarayıcıda açılabilir)
 - `docs/DATA_DICTIONARY.md`: veri sözlüğü
-- `docs/MODEL_KARTI.md`: Model Kartı (veri, hedef ve sızıntı)
+- `docs/MODEL_KARTI.md`: Model Kartı (Bölüm A: veri, hedef ve sızıntı; Bölüm B: model ve değerlendirme)
 - `docs/KATKI_OZETI.md`: ekip üyelerinin katkı özeti
+- `reports/varsayimlar.md`: CV varsayımları, maliyet duyarlılığı ve sınırlılık raporu
+- `notebooks/01_model_karsilastirma.ipynb`: model karşılaştırma ve final model görselleştirme defteri
 - `contracts/KARARLAR.md`: eğitim tablosu sözleşmesi ve bilinen sınırlılıklar
 - `contracts/ozellik_beyaz_liste.json`: modelin kullanabileceği özellikler ve yasaklı sütunlar
 - `contracts/schema.json`: canlı servis girdi şeması
