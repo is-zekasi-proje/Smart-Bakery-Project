@@ -511,5 +511,30 @@ class TestMlModel(unittest.TestCase):
         )
 
 
+class TestGercekArtefaktAlanlari(unittest.TestCase):
+    def test_meta_alanlari_veri_secim_ve_ortamla_tutarli(self) -> None:
+        meta_yolu = PROJE_KOKU / "models" / "israf_risk_v1.meta.json"
+        model_yolu = PROJE_KOKU / "models" / "israf_risk_v1.joblib"
+        if not meta_yolu.exists() or not model_yolu.exists():
+            self.skipTest("Gercek model dosyalari henuz yok.")
+        meta = json.loads(meta_yolu.read_text(encoding="utf-8"))
+        secim = json.loads((PROJE_KOKU / "reports" / "secim.json").read_text(encoding="utf-8"))
+        metrik = json.loads((PROJE_KOKU / "reports" / "metrics.json").read_text(encoding="utf-8"))
+
+        df = pd.read_parquet(PROJE_KOKU / "data" / "marts" / "fct_israf_risk_egitim.parquet")
+        egitim = df[df["donem"] == "egitim"]
+        hedef_esigi = float(egitim["hedef_ham_fire_orani"].quantile(0.75))
+
+        self.assertEqual(meta["hedef_esigi"], hedef_esigi)
+        self.assertEqual(metrik["hedef_esigi"], hedef_esigi)
+        self.assertEqual(meta["karar_esigi"], secim["karar_esigi"])
+        self.assertEqual(metrik["karar_esigi"], secim["karar_esigi"])
+        self.assertEqual(meta["sklearn_version"], sklearn.__version__)
+        self.assertEqual(meta["features"], ozellik_isimleri_getir())
+        parametreler = joblib.load(model_yolu).named_steps["model"].get_params()
+        for ad, deger in secim["parametreler"].items():
+            self.assertEqual(parametreler[ad], deger)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
