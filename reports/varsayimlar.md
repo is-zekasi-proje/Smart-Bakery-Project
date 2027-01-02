@@ -21,6 +21,7 @@
 
 ## 3. Maliyet Tahmini ve `[VARSAYIM]`
 - **FN bedeli (`fn_bedeli`):** Eğitim döneminde `y == 1` satırlarının ortalama `ref_fire_maliyeti` değeri: `79.779686`
+- **`[VARSAYIM]` FN bedeli:** Kaçırılan yüksek riskli satırın (`FN`) ortalama `ref_fire_maliyeti` kadar maliyet doğurduğu varsayılmaktadır; gerçek operasyonel müdahalenin fireyi hangi oranda önlediği veriyle doğrulanmamıştır.
 - **FP bedeli (`fp_bedeli`):** `data/marts/fct_satislar.parquet` içinde `siparis_tarihi <= 2024-09-30` (dahil) satırlarında ortalama `satis_fiyati - birim_maliyet`: `33.832698`
 - **Maliyet oranı (`c = FN / FP`):** `2.358065`
 - **`[VARSAYIM]` Bir adet az üretim:** Yanlış alarm (`FP`) durumunda üretimin 1 adet azaltıldığı ve 1 adet satış marjının (`satis_fiyati - birim_maliyet`) kaybedildiği varsayılmaktadır. Gerçek operasyonel tepki (üretim kesintisi miktarı, stok devri, müşteri kaybı) veriyle doğrudan sınanamamaktadır.
