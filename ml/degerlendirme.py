@@ -573,6 +573,7 @@ def _varsayimlar_md_olustur(
             "## 3. Maliyet Tahmini ve `[VARSAYIM]`",
             "- **FN bedeli (`fn_bedeli`):** Eğitim döneminde `y == 1` satırlarının ortalama `ref_fire_maliyeti` değeri: "
             f"`{fn_bedeli:.6f}`",
+            "- **`[VARSAYIM]` FN bedeli:** Kaçırılan yüksek riskli satırın (`FN`) ortalama `ref_fire_maliyeti` kadar maliyet doğurduğu varsayılmaktadır; gerçek operasyonel müdahalenin fireyi hangi oranda önlediği veriyle doğrulanmamıştır.",
             "- **FP bedeli (`fp_bedeli`):** `data/marts/fct_satislar.parquet` içinde `siparis_tarihi <= 2024-09-30` (dahil) satırlarında ortalama `satis_fiyati - birim_maliyet`: "
             f"`{fp_bedeli:.6f}`",
             "- **Maliyet oranı (`c = FN / FP`):** " f"`{maliyet_orani:.6f}`",

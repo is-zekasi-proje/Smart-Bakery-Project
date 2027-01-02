@@ -13,13 +13,14 @@ import joblib
 import numpy as np
 import pandas as pd
 import sklearn
-from sklearn.metrics import f1_score
+from sklearn.metrics import f1_score, recall_score, roc_auc_score
 
 from ml.degerlendirme import _pozitif_olasilik_al
 from ml.egit import (
     MAKS_MODEL_BOYUT_BAYT,
     META_YOLU,
     METRICS_YOLU,
+    MODEL_SURUMU,
     MODEL_YOLU,
     _esik_ile_siniflandir,
     egit,
@@ -508,6 +509,55 @@ class TestMlModel(unittest.TestCase):
         yeniden_f1 = float(f1_score(y_test, tahmin, zero_division=0))
         self.assertTrue(
             math.isclose(yeniden_f1, float(metrics["test"]["f1"]), rel_tol=0.0, abs_tol=1e-12)
+        )
+
+
+class TestGercekArtefaktAlanlari(unittest.TestCase):
+    def test_meta_alanlari_veri_secim_ve_ortamla_tutarli(self) -> None:
+        meta_yolu = PROJE_KOKU / "models" / "israf_risk_v1.meta.json"
+        model_yolu = PROJE_KOKU / "models" / "israf_risk_v1.joblib"
+        if not meta_yolu.exists() or not model_yolu.exists():
+            self.skipTest("Gercek model dosyalari henuz yok.")
+        meta = json.loads(meta_yolu.read_text(encoding="utf-8"))
+        secim = json.loads((PROJE_KOKU / "reports" / "secim.json").read_text(encoding="utf-8"))
+        metrik = json.loads((PROJE_KOKU / "reports" / "metrics.json").read_text(encoding="utf-8"))
+
+        df = pd.read_parquet(PROJE_KOKU / "data" / "marts" / "fct_israf_risk_egitim.parquet")
+        egitim = df[df["donem"] == "egitim"]
+        hedef_esigi = float(egitim["hedef_ham_fire_orani"].quantile(0.75))
+
+        self.assertEqual(meta["hedef_esigi"], hedef_esigi)
+        self.assertEqual(metrik["hedef_esigi"], hedef_esigi)
+        self.assertEqual(meta["karar_esigi"], secim["karar_esigi"])
+        self.assertEqual(metrik["karar_esigi"], secim["karar_esigi"])
+        self.assertEqual(meta["sklearn_version"], sklearn.__version__)
+        self.assertEqual(meta["features"], ozellik_isimleri_getir())
+
+        _, df_test = egitim_test_ayir(veri_yukle())
+        test_tarihler = pd.to_datetime(df_test["siparis_tarihi"]).dt.date
+        beklenen_test_araligi = {
+            "baslangic": test_tarihler.min().isoformat(),
+            "bitis": test_tarihler.max().isoformat(),
+        }
+        self.assertEqual(meta["test_tarih_araligi"], beklenen_test_araligi)
+        self.assertEqual(meta["model_surumu"], MODEL_SURUMU)
+
+        boru = joblib.load(model_yolu)
+        parametreler = boru.named_steps["model"].get_params()
+        for ad, deger in secim["parametreler"].items():
+            self.assertEqual(parametreler[ad], deger)
+
+        y_test = hedef_uret(df_test[HEDEF_HAM_SUTUNU], hedef_esigi).to_numpy(dtype=int)
+        X_test = ozellikleri_sec(df_test, meta["features"])
+        test_olasilik = _pozitif_olasilik_al(boru, X_test)
+        test_tahmin = _esik_ile_siniflandir(test_olasilik, float(meta["karar_esigi"]))
+        yeniden_recall = float(recall_score(y_test, test_tahmin, zero_division=0))
+        yeniden_auc = float(roc_auc_score(y_test, test_olasilik))
+        self.assertTrue(
+            math.isclose(yeniden_recall, float(metrik["test"]["recall"]), rel_tol=0.0, abs_tol=1e-12)
+        )
+        self.assertTrue(
+            math.isclose(yeniden_auc, float(metrik["test"]["roc_auc"]), rel_tol=0.0, abs_tol=1e-12)
         )
 
 
